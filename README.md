@@ -11,6 +11,16 @@ Tienda web sencilla y responsive de **Frescania** (Un mundo fresco), hecha con l
 - Todo está en un solo archivo, `index.html` (HTML, CSS y JavaScript sin dependencias). Las fotos de los productos están en `img/`.
 - Puedes buscar productos, filtrar por categoría y añadirlos al carrito. El carrito se guarda en el navegador (`localStorage`).
 - El pedido se envía por WhatsApp al número configurado en la constante `WHATSAPP` de `index.html`.
+- El catálogo (nombres, precios, presentaciones) está en `productos.js`.
+
+## Panel de administrador: prender y apagar productos
+
+Abre **`admin.html`** (por ejemplo `https://juanpablo2027.github.io/pagina-web-de-compras-responsive/admin.html`).
+
+- Entras con una **llave de acceso de GitHub** (fine-grained token) que solo tenga acceso a este repositorio con el permiso **Contents: Read and write**. El panel explica cómo crearla.
+- Cada producto tiene un interruptor. Al pulsar **Guardar cambios**, el panel actualiza `disponibilidad.json` en este repositorio y GitHub Pages vuelve a publicar la tienda en 1–2 minutos.
+- En la tienda, los productos apagados se muestran como **Agotado**, al final de su categoría, y no se pueden agregar al carrito. Si un cliente ya los tenía en su carrito, se quitan automáticamente.
+- La llave se guarda solo en el navegador donde entras. Usa **Cerrar sesión** en equipos compartidos. Si alguien la obtiene, bórrala en GitHub (Settings → Developer settings → Personal access tokens) y crea otra.
 
 ## Verla en local
 

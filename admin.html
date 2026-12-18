@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administrador · Frescania</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#6B4A2B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='36' rx='28' ry='20' fill='%23FBD17E' stroke='%23F39A1E' stroke-width='5'/%3E%3Cpath d='M10 30C6 16 16 6 30 6c0 14-8 24-20 24Z' fill='%237DB23A'/%3E%3Ctext x='34' y='45' font-family='Arial Black,Arial' font-weight='900' font-size='24' text-anchor='middle' fill='%236B4A2B'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --naranja:#F39A1E;--naranja-osc:#E07F0B;--amarillo:#FBD17E;--amarillo-claro:#FFF3D6;--crema:#FDF8EE;
+  --cafe:#6B4A2B;--cafe-osc:#45301C;--verde:#7DB23A;--verde-osc:#4E8A24;--verde-claro:#EAF4DA;
+  --rojo:#C6392F;--rojo-claro:#FBE7E4;--blanco:#FFFFFF;--linea:#EADFCB;--texto:#3A2A1A;--texto-suave:#7A6650;
+  --radio:18px;--sombra:0 2px 4px rgba(107,74,43,.06),0 8px 24px rgba(107,74,43,.08);
+  --display:"Chewy","Comic Sans MS","Trebuchet MS",cursive;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--body);color:var(--texto);background:var(--crema);line-height:1.45}
+img{max-width:100%;display:block}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--verde);outline-offset:2px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+[hidden]{display:none!important}
+
+/* Header */
+.top{position:sticky;top:0;z-index:20;background:rgba(253,248,238,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--linea)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:68px}
+.logo{line-height:0;flex:none}
+.logo svg{height:52px;width:auto}
+.top .who{font-weight:900;color:var(--cafe);font-size:15px;padding:4px 12px;border-radius:999px;background:var(--amarillo-claro);border:1px solid var(--amarillo)}
+.top .sp{flex:1}
+.link{white-space:nowrap;background:none;border:0;padding:8px 10px;font-weight:800;color:var(--cafe);text-decoration:none;border-radius:10px;font-size:15px}
+.link:hover{background:var(--amarillo-claro)}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;border:0;font-weight:900;font-size:16px;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--naranja);color:var(--blanco);box-shadow:0 3px 0 var(--naranja-osc)}
+.btn-primary:hover{background:var(--naranja-osc)}
+.btn-primary[disabled]{opacity:.6;cursor:progress}
+.btn-ghost{background:var(--blanco);color:var(--cafe);border:2px solid var(--linea)}
+.btn-ghost:hover{border-color:var(--cafe)}
+
+/* Login */
+.login{max-width:480px;margin:48px auto 80px;background:var(--blanco);border-radius:24px;box-shadow:var(--sombra);padding:32px 28px;border:1px solid #F3EADB}
+.login h1{font-family:var(--display);font-weight:400;color:var(--cafe);font-size:32px;margin:0 0 6px;line-height:1.1}
+.login p{margin:0 0 18px;color:var(--texto-suave);font-weight:600}
+.field label{display:block;font-weight:800;font-size:14px;margin-bottom:6px;color:var(--cafe)}
+.field input[type=password],.field input[type=text]{width:100%;height:48px;border:2px solid var(--linea);border-radius:14px;padding:0 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;background:var(--crema)}
+.field input:focus{outline:none;border-color:var(--naranja);background:var(--blanco)}
+.check{display:flex;align-items:center;gap:8px;margin:12px 0 18px;font-weight:700;font-size:14px;color:var(--texto-suave)}
+.check input{width:18px;height:18px;accent-color:var(--verde-osc)}
+.login .btn{width:100%}
+.msg{margin:14px 0 0;padding:10px 14px;border-radius:12px;font-weight:700;font-size:14px}
+.msg.err{background:var(--rojo-claro);color:var(--rojo)}
+details.help{margin-top:22px;border-top:1px dashed var(--linea);padding-top:16px}
+details.help summary{font-weight:900;color:var(--cafe);cursor:pointer}
+details.help ol{padding-left:20px;margin:12px 0 0;font-size:14px;color:var(--texto);font-weight:600}
+details.help li{margin-bottom:8px}
+details.help a{color:var(--naranja-osc);font-weight:900}
+details.help code{background:var(--amarillo-claro);padding:1px 6px;border-radius:6px;font-size:13px}
+
+/* Panel */
+.head{padding:28px 0 8px}
+.head h1{font-family:var(--display);font-weight:400;color:var(--cafe);font-size:34px;margin:0;line-height:1.1}
+.head p{margin:6px 0 0;color:var(--texto-suave);font-weight:700}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.stat{flex:1;min-width:130px;background:var(--blanco);border:1px solid #F3EADB;border-radius:16px;padding:12px 16px;box-shadow:var(--sombra)}
+.stat b{display:block;font-size:26px;font-weight:900;line-height:1.1}
+.stat span{font-size:13px;font-weight:800;color:var(--texto-suave);text-transform:uppercase;letter-spacing:.4px}
+.stat.on b{color:var(--verde-osc)} .stat.off b{color:var(--texto-suave)}
+.tools{position:sticky;top:68px;z-index:10;background:var(--crema);padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;height:44px;border:2px solid var(--linea);border-radius:999px;background:var(--blanco);padding:0 16px 0 42px;font-weight:600}
+.search input:focus{outline:none;border-color:var(--naranja)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--texto-suave)}
+.chips{display:flex;gap:6px}
+.chip{height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--linea);background:var(--blanco);font-weight:800;font-size:14px;color:var(--cafe)}
+.chip[aria-pressed=true]{background:var(--cafe);border-color:var(--cafe);color:var(--blanco)}
+
+.cat{margin:18px 0 26px}
+.cat-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cat-head h2{margin:0;font-family:var(--display);font-weight:400;font-size:26px;color:var(--cafe);display:flex;align-items:center;gap:10px}
+.cat-head h2 i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.cat-head .n{font-weight:800;color:var(--texto-suave);font-size:14px}
+.cat-head .sp{flex:1}
+.mini{height:34px;padding:0 12px;border-radius:999px;border:2px solid var(--linea);background:var(--blanco);font-weight:800;font-size:13px;color:var(--cafe)}
+.mini:hover{border-color:var(--cafe)}
+.list{background:var(--blanco);border:1px solid #F3EADB;border-radius:var(--radio);box-shadow:var(--sombra);overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:10px 16px;border-top:1px solid #F5EEE2;transition:background .15s}
+.row:first-child{border-top:0}
+.row img{width:52px;height:52px;object-fit:contain;flex:none;border-radius:12px;background:radial-gradient(circle,#fff 55%,#FFFBF3);mix-blend-mode:multiply;transition:filter .15s,opacity .15s}
+.row .t{flex:1;min-width:0}
+.row h3{margin:0;font-size:16px;font-weight:900;color:var(--cafe-osc);line-height:1.2}
+.row p{margin:2px 0 0;font-size:13px;font-weight:600;color:var(--texto-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .state{font-size:13px;font-weight:900;min-width:92px;text-align:right}
+.row.is-on .state{color:var(--verde-osc)}
+.row.is-off{background:#FBF8F2}
+.row.is-off img{filter:grayscale(1);opacity:.5}
+.row.is-off h3{color:var(--texto-suave)}
+.row.is-off .state{color:var(--texto-suave)}
+.row.dirty{box-shadow:inset 4px 0 0 var(--naranja)}
+.row .pend{display:block;font-size:11px;color:var(--naranja-osc);font-weight:900;text-transform:uppercase;letter-spacing:.3px}
+
+/* Switch */
+.sw{position:relative;width:58px;height:32px;flex:none;border:0;border-radius:999px;background:#D8CDBB;padding:0;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--blanco);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+.sw[aria-checked=true]{background:var(--verde)}
+.sw[aria-checked=true]::after{transform:translateX(26px)}
+
+.empty{text-align:center;padding:40px 20px;color:var(--texto-suave);font-weight:700}
+
+/* Barra de guardar */
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--cafe);color:var(--blanco);box-shadow:0 -6px 24px rgba(69,48,28,.25);transform:translateY(110%);transition:transform .2s}
+.savebar.on{transform:none}
+.savebar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.savebar .txt{flex:1;font-weight:800;min-width:160px}
+.savebar .txt small{display:block;font-weight:600;opacity:.8;font-size:13px}
+.savebar .btn-ghost{background:transparent;color:var(--blanco);border-color:rgba(255,255,255,.35)}
+.savebar .btn-ghost:hover{border-color:var(--blanco)}
+body.saving-space{padding-bottom:96px}
+
+/* Aviso de estado */
+.notice{margin:12px 0 0;padding:12px 16px;border-radius:14px;font-weight:800;display:flex;gap:10px;align-items:center}
+.notice.ok{background:var(--verde-claro);color:var(--verde-osc)}
+.notice.wait{background:var(--amarillo-claro);color:var(--cafe)}
+.notice.err{background:var(--rojo-claro);color:var(--rojo)}
+.spin{width:16px;height:16px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:r .8s linear infinite;flex:none}
+@keyframes r{to{transform:rotate(360deg)}}
+
+@media (max-width:600px){
+  .top .who{display:none}
+  .head h1{font-size:28px}
+  .row{padding:10px 12px;gap:10px}
+  .row img{width:44px;height:44px}
+  .row .state{display:none}
+  .tools{top:68px}
+  .chips{width:100%}
+  .chip{flex:1;padding:0 8px}
+  .top .wrap{gap:6px}
+  .logo svg{height:44px}
+  .link{font-size:14px;padding:8px 6px}
+  .savebar .wrap{gap:10px}
+  .savebar .txt{flex-basis:100%}
+  .savebar .txt small{display:inline;margin-left:4px}
+  .savebar .btn{flex:1;height:44px;padding:0 10px;white-space:nowrap;font-size:15px}
+  body.saving-space{padding-bottom:140px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Logo Frescania (vector redibujado a partir del original) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gRing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8AE35"/><stop offset="1" stop-color="#E8830C"/></linearGradient>
+    <radialGradient id="gIn" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#FFFBEF"/><stop offset=".65" stop-color="#FFEFC8"/><stop offset="1" stop-color="#FBCB72"/></radialGradient>
+    <linearGradient id="gTxt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".55" stop-color="#F9B23A"/><stop offset="1" stop-color="#EE8A12"/></linearGradient>
+    <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A8D35E"/><stop offset="1" stop-color="#5B9A2A"/></linearGradient>
+    <linearGradient id="gLeaf2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#95C64B"/><stop offset="1" stop-color="#4A8423"/></linearGradient>
+    <symbol id="frescania-logo" viewBox="0 0 300 132">
+      <ellipse cx="160" cy="80" rx="132" ry="46" fill="url(#gIn)" stroke="url(#gRing)" stroke-width="10"/>
+      <ellipse cx="160" cy="80" rx="122" ry="37" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+      <!-- hojas -->
+      <g transform="translate(14 58) rotate(-62)">
+        <path d="M0 0C10-24 46-30 66-2C46 22 12 22 0 0Z" fill="url(#gLeaf2)"/>
+        <path d="M2 0C22-2 44-3 64-2" stroke="#3F7420" stroke-width="1.6" fill="none" opacity=".55"/>
+      </g>
+      <g transform="translate(30 62) rotate(-22)">
+        <path d="M0 0C14-28 56-32 78-4C54 22 14 24 0 0Z" fill="url(#gLeaf)"/>
+        <path d="M2 0C26-2 52-4 76-4" stroke="#3F7420" stroke-width="1.8" fill="none" opacity=".5"/>
+        <path d="M22-1L32-12M40-2L50-14M22-1L32 9M40-2L50 10" stroke="#3F7420" stroke-width="1.2" fill="none" opacity=".35"/>
+      </g>
+      <text x="166" y="94" text-anchor="middle" font-family="Chewy,'Comic Sans MS','Trebuchet MS',cursive" font-size="54" letter-spacing="1.5" fill="url(#gTxt)" stroke="#6B4A2B" stroke-width="5" stroke-linejoin="round" paint-order="stroke">FRESCANIA</text>
+      <text x="166" y="115" text-anchor="middle" font-family="Nunito,'Arial Black',Arial,sans-serif" font-weight="900" font-size="11" letter-spacing="1.6" fill="#6B4A2B">UN MUNDO FRESCO</text>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Ir a la tienda"><svg viewBox="0 0 300 132" role="img" aria-label="Frescania"><use href="#frescania-logo"/></svg></a>
+    <span class="who">Administrador</span>
+    <span class="sp"></span>
+    <a class="link" href="./" target="_blank" rel="noopener">Ver tienda ↗</a>
+    <button class="link" id="logout" hidden>Cerrar sesión</button>
+  </div>
+</header>
+
+<!-- ============ Ingreso ============ -->
+<section id="loginView" hidden>
+  <div class="wrap">
+    <form class="login" id="loginForm" novalidate>
+      <h1>Acceso de administrador</h1>
+      <p>Prende y apaga productos de la tienda. Entra con tu llave de acceso de GitHub.</p>
+      <div class="field">
+        <label for="token">Llave de acceso</label>
+        <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required>
+      </div>
+      <label class="check"><input type="checkbox" id="remember" checked> Recordarme en este dispositivo</label>
+      <button class="btn btn-primary" id="loginBtn" type="submit">Entrar</button>
+      <div class="msg err" id="loginErr" role="alert" hidden></div>
+
+      <details class="help">
+        <summary>¿Cómo obtengo mi llave de acceso?</summary>
+        <ol>
+          <li>Entra a GitHub con la cuenta dueña de la tienda y abre <a id="newTokenLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crear llave de acceso</a>.</li>
+          <li>Ponle un nombre, por ejemplo <code>Frescania admin</code>, y elige cuándo vence (por ejemplo, en 1 año).</li>
+          <li>En <b>Repository access</b> elige <b>Only select repositories</b> y marca <code id="repoName"></code>.</li>
+          <li>En <b>Permissions → Repository permissions → Contents</b> elige <b>Read and write</b>.</li>
+          <li>Pulsa <b>Generate token</b>, copia la llave y pégala aquí. GitHub solo la muestra una vez: guárdala en un lugar seguro.</li>
+        </ol>
+      </details>
+    </form>
+  </div>
+</section>
+
+<!-- ============ Panel ============ -->
+<main id="panelView" hidden>
+  <div class="wrap">
+    <div class="head">
+      <h1>Disponibilidad de productos</h1>
+      <p>Apaga lo que no tengas y la tienda lo mostrará como <b>Agotado</b>. Prende cuando vuelva a haber.</p>
+      <div id="notice"></div>
+    </div>
+    <div class="stats">
+      <div class="stat on"><b id="sOn">0</b><span>Disponibles</span></div>
+      <div class="stat off"><b id="sOff">0</b><span>Apagados</span></div>
+    </div>
+    <div class="tools">
+      <label class="search">
+        <span class="sr">Buscar producto</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar producto…" autocomplete="off">
+      </label>
+      <div class="chips" role="group" aria-label="Mostrar">
+        <button class="chip" data-f="all" aria-pressed="true">Todos</button>
+        <button class="chip" data-f="on" aria-pressed="false">Disponibles</button>
+        <button class="chip" data-f="off" aria-pressed="false">Apagados</button>
+      </div>
+    </div>
+    <div id="cats"></div>
+  </div>
+</main>
+
+<div class="savebar" id="savebar" role="region" aria-label="Cambios sin guardar">
+  <div class="wrap">
+    <div class="txt"><span id="pendTxt">1 cambio sin guardar</span><small>Se publica en la tienda al guardar.</small></div>
+    <button class="btn btn-ghost" id="discard">Descartar</button>
+    <button class="btn btn-primary" id="saveBtn">Guardar cambios</button>
+  </div>
+</div>
+
+<script src="productos.js"></script>
+<script>
+/* =========================================================
+   Panel de administración Frescania
+   Guarda la lista de productos apagados en disponibilidad.json
+   dentro del repositorio de GitHub. GitHub Pages vuelve a
+   publicar la tienda sola en 1–2 minutos.
+   ========================================================= */
+const REPO = "JuanPablo2027/pagina-web-de-compras-responsive";
+const BRANCH = "main";
+const FILE = "disponibilidad.json";
+const API = `https://api.github.com/repos/${REPO}`;
+const KEY = "frescania-admin-llave";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const fmt = n => "$ " + n.toLocaleString("es-CO");
+
+let token = "";
+let remoteOff = new Set();   // lo que está guardado en GitHub
+let localOff = new Set();    // lo que se ve en pantalla
+let sha = null;
+let filter = "all", query = "";
+
+/* ---------- GitHub ---------- */
+async function gh(path, opts = {}){
+  const r = await fetch(API + path, { ...opts, cache:"no-store", headers:{
+    "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28",
+    "Authorization":`Bearer ${token}`, ...(opts.body ? { "Content-Type":"application/json" } : {}) } });
+  let data = null; try { data = await r.json(); } catch {}
+  if (!r.ok) { const e = new Error(data?.message || r.statusText); e.status = r.status; throw e; }
+  return data;
+}
+const b64encode = str => { const b = new TextEncoder().encode(str); let s = ""; b.forEach(x => s += String.fromCharCode(x)); return btoa(s); };
+const b64decode = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0)));
+
+async function fetchRemote(){
+  try {
+    const d = await gh(`/contents/${FILE}?ref=${BRANCH}`);
+    sha = d.sha;
+    const j = JSON.parse(b64decode(d.content));
+    remoteOff = new Set((j.apagados || []).filter(id => byId[id]));
+  } catch (e) {
+    if (e.status === 404) { sha = null; remoteOff = new Set(); } else throw e;
+  }
+}
+
+function errText(e){
+  if (e.status === 401) return "La llave no es válida o ya venció. Crea una nueva y vuelve a entrar.";
+  if (e.status === 403 || e.status === 404) return "Esta llave no tiene permiso sobre la tienda. Revisa que tenga acceso al repositorio y el permiso Contents en Read and write.";
+  if (!navigator.onLine || (e instanceof TypeError && /fetch|network|load failed/i.test(e.message))) return "No hay conexión con GitHub. Revisa tu internet e inténtalo de nuevo.";
+  if (!e.status) return "Ocurrió un error inesperado: " + e.message;
+  return "GitHub respondió: " + e.message;
+}
+
+/* ---------- Ingreso ---------- */
+function showLogin(err){
+  $("#panelView").hidden = true; $("#loginView").hidden = false; $("#logout").hidden = true;
+  $("#loginErr").hidden = !err; $("#loginErr").textContent = err || "";
+  setTimeout(() => $("#token").focus(), 50);
+}
+async function enter(t, remember){
+  token = t;
+  await gh("");                 // comprueba que la llave abre el repositorio
+  await fetchRemote();
+  localOff = new Set(remoteOff);
+  try {
+    (remember ? localStorage : sessionStorage).setItem(KEY, t);
+    (remember ? sessionStorage : localStorage).removeItem(KEY);
+  } catch {}
+  $("#loginView").hidden = true; $("#panelView").hidden = false; $("#logout").hidden = false;
+  render();
+}
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = $("#token").value.trim();
+  if (!t) { showLogin("Pega tu llave de acceso."); return; }
+  $("#loginBtn").disabled = true; $("#loginBtn").textContent = "Entrando…"; $("#loginErr").hidden = true;
+  try { await enter(t, $("#remember").checked); $("#token").value = ""; }
+  catch (err) { token = ""; showLogin(errText(err)); }
+  finally { $("#loginBtn").disabled = false; $("#loginBtn").textContent = "Entrar"; }
+});
+$("#logout").onclick = () => {
+  if (pending().length && !confirm("Tienes cambios sin guardar. ¿Salir de todas formas?")) return;
+  try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch {}
+  token = ""; localOff = new Set(); remoteOff = new Set(); updateBar(); showLogin();
+};
+
+/* ---------- Panel ---------- */
+const pending = () => PRODUCTS.filter(p => localOff.has(p.id) !== remoteOff.has(p.id));
+
+function rowHTML(p){
+  const on = !localOff.has(p.id), dirty = on === remoteOff.has(p.id);
+  const c = catById[p.cat];
+  return `<div class="row ${on ? "is-on" : "is-off"}${dirty ? " dirty" : ""}" data-id="${p.id}">
+    <img src="${p.img}" alt="" loading="lazy">
+    <div class="t"><h3>${esc(p.name)}</h3><p>${esc(p.variety)} · ${fmt(p.prices[0])} / ${c.sizes[0]}</p></div>
+    <span class="state">${on ? "Disponible" : "Apagado"}${dirty ? `<span class="pend">Sin guardar</span>` : ""}</span>
+    <button class="sw" role="switch" aria-checked="${on}" aria-label="${esc(p.name)}: ${on ? "disponible" : "apagado"}" data-sw="${p.id}"></button>
+  </div>`;
+}
+function render(){
+  const q = norm(query.trim());
+  let html = "";
+  for (const c of CATEGORIES) {
+    const all = PRODUCTS.filter(p => p.cat === c.id);
+    const items = all.filter(p => (!q || norm(p.name + " " + p.variety).includes(q)) &&
+      (filter === "all" || (filter === "on") === !localOff.has(p.id)));
+    if (!items.length) continue;
+    const onN = all.filter(p => !localOff.has(p.id)).length;
+    html += `<section class="cat" style="--c:${c.color}">
+      <div class="cat-head">
+        <h2><i></i>${c.name}</h2><span class="n">${onN} de ${all.length} disponibles</span><span class="sp"></span>
+        <button class="mini" data-all-on="${c.id}">Prender todos</button>
+        <button class="mini" data-all-off="${c.id}">Apagar todos</button>
+      </div>
+      <div class="list">${items.map(rowHTML).join("")}</div>
+    </section>`;
+  }
+  $("#cats").innerHTML = html || `<div class="empty">No hay productos que coincidan.</div>`;
+  const offN = PRODUCTS.filter(p => localOff.has(p.id)).length;
+  $("#sOn").textContent = PRODUCTS.length - offN; $("#sOff").textContent = offN;
+  updateBar();
+}
+function updateBar(){
+  const n = pending().length;
+  $("#savebar").classList.toggle("on", n > 0);
+  document.body.classList.toggle("saving-space", n > 0);
+  $("#pendTxt").textContent = n === 1 ? "1 cambio sin guardar" : `${n} cambios sin guardar`;
+}
+$("#cats").addEventListener("click", e => {
+  const sw = e.target.closest("[data-sw]");
+  if (sw) {
+    const id = sw.dataset.sw;
+    localOff.has(id) ? localOff.delete(id) : localOff.add(id);
+    render();
+    document.querySelector(`[data-sw="${id}"]`)?.focus();
+    return;
+  }
+  const on = e.target.closest("[data-all-on]"), off = e.target.closest("[data-all-off]");
+  if (on || off) {
+    const cat = (on || off).dataset[on ? "allOn" : "allOff"];
+    PRODUCTS.filter(p => p.cat === cat).forEach(p => on ? localOff.delete(p.id) : localOff.add(p.id));
+    render();
+  }
+});
+document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+  filter = b.dataset.f;
+  document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+});
+$("#q").addEventListener("input", e => { query = e.target.value; render(); });
+$("#discard").onclick = () => { localOff = new Set(remoteOff); render(); notice(""); };
+addEventListener("beforeunload", e => { if (pending().length) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- Guardar ---------- */
+function notice(text, kind){
+  $("#notice").innerHTML = text ? `<div class="notice ${kind}">${kind === "wait" ? '<span class="spin"></span>' : kind === "ok" ? "✓" : "!"}<span>${text}</span></div>` : "";
+}
+function commitMessage(changes){
+  const off = changes.filter(p => localOff.has(p.id)).map(p => p.name);
+  const on = changes.filter(p => !localOff.has(p.id)).map(p => p.name);
+  const list = a => a.length > 4 ? `${a.slice(0, 4).join(", ")} y ${a.length - 4} más` : a.join(", ");
+  return "Disponibilidad: " + [off.length ? `apaga ${list(off)}` : "", on.length ? `prende ${list(on)}` : ""].filter(Boolean).join("; ");
+}
+async function put(){
+  const body = { apagados: PRODUCTS.filter(p => localOff.has(p.id)).map(p => p.id), actualizado: new Date().toISOString() };
+  return gh(`/contents/${FILE}`, { method:"PUT", body: JSON.stringify({
+    message: commitMessage(pending()), branch: BRANCH, ...(sha ? { sha } : {}),
+    content: b64encode(JSON.stringify(body, null, 2) + "\n") }) });
+}
+$("#saveBtn").onclick = async () => {
+  const btn = $("#saveBtn"); if (!pending().length) return;
+  btn.disabled = true; btn.textContent = "Guardando…"; notice("Guardando cambios…", "wait");
+  try {
+    let res;
+    try { res = await put(); }
+    catch (e) {
+      if (e.status !== 409 && e.status !== 422) throw e;
+      // Alguien guardó antes (otro dispositivo): aplica tus cambios sobre lo más reciente.
+      const mine = pending().map(p => [p.id, localOff.has(p.id)]);
+      await fetchRemote();
+      localOff = new Set(remoteOff); mine.forEach(([id, off]) => off ? localOff.add(id) : localOff.delete(id));
+      res = await put();
+    }
+    sha = res.content.sha;
+    remoteOff = new Set(localOff);
+    render();
+    waitForStore(new Set(remoteOff));
+  } catch (e) {
+    notice("No se pudo guardar. " + errText(e), "err");
+    if (e.status === 401) { setTimeout(() => $("#logout").click(), 1500); }
+  } finally { btn.disabled = false; btn.textContent = "Guardar cambios"; }
+};
+
+/* Espera a que GitHub Pages publique el cambio y avisa */
+let waitId = 0;
+async function waitForStore(expected){
+  const my = ++waitId, t0 = Date.now();
+  notice("Guardado. Publicando en la tienda… (suele tardar 1–2 minutos)", "wait");
+  const same = a => a.size === expected.size && [...a].every(x => expected.has(x));
+  while (my === waitId && Date.now() - t0 < 6 * 60e3) {
+    await new Promise(r => setTimeout(r, 10e3));
+    try {
+      const r = await fetch(`${FILE}?v=${Date.now()}`, { cache:"no-store" });
+      if (r.ok && same(new Set((await r.json()).apagados || []))) {
+        if (my === waitId) notice("Listo, los cambios ya se ven en la tienda.", "ok");
+        return;
+      }
+    } catch {}
+  }
+  if (my === waitId) notice("Guardado en GitHub. La tienda se actualizará en unos minutos.", "ok");
+}
+
+/* ---------- Inicio ---------- */
+$("#repoName").textContent = REPO;
+$("#newTokenLink").href = "https://github.com/settings/personal-access-tokens/new?" + new URLSearchParams({
+  name: "Frescania admin", description: "Prender y apagar productos de la tienda Frescania",
+  target_name: REPO.split("/")[0], expires_in: "365", contents: "write" });
+(async () => {
+  let t = ""; try { t = localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || ""; } catch {}
+  if (!t) return showLogin();
+  try { await enter(t, !!localStorage.getItem(KEY)); }
+  catch (e) {
+    if (e.status === 401) { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch {} }
+    else $("#token").value = t;   // p. ej. sin internet: basta con pulsar Entrar de nuevo
+    token = ""; showLogin(errText(e));
+  }
+})();
+</script>
+</body>
+</html>

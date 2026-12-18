@@ -120,6 +120,13 @@ main{padding-bottom:60px}
 .card h3{margin:0;font-size:17px;line-height:1.2;font-weight:900;color:var(--cafe-osc)}
 .card .var{margin:2px 0 0;font-size:14px;color:var(--texto-suave);font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card .var.open{-webkit-line-clamp:unset}
+.card.off{box-shadow:none;background:#FBF8F2}
+.card.off:hover{transform:none;box-shadow:none}
+.card.off .ph img{filter:grayscale(1);opacity:.45}
+.card.off h3,.card.off .price{color:var(--texto-suave)}
+.card.off .sizes button{pointer-events:none;opacity:.55}
+.tag.agot{background:var(--cafe);color:var(--blanco)}
+.soldout{flex:none;height:42px;padding:0 14px;border-radius:999px;border:2px dashed var(--linea);background:transparent;color:var(--texto-suave);font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;cursor:default}
 .more{border:0;background:none;padding:0;font-size:13px;font-weight:800;color:var(--naranja-osc);text-decoration:underline;align-self:flex-start}
 .sizes{display:grid;grid-template-columns:1fr 1fr;background:var(--crema);border-radius:12px;padding:4px;gap:4px;margin-top:auto}
 .sizes button{border:0;background:transparent;border-radius:9px;height:34px;font-weight:800;font-size:14px;color:var(--texto-suave)}
@@ -387,100 +394,10 @@ footer small{opacity:.8}
 
 <div class="toast" id="toast" role="status" aria-live="polite"><i>✓</i><span id="toastTxt"></span></div>
 
+<script src="productos.js"></script>
 <script>
-/* =========================================================
-   CATÁLOGO — edita aquí nombres, precios y presentaciones.
-   Fuente: listas de precios Frescania 2024.
-   ========================================================= */
+/* Número de WhatsApp que recibe los pedidos */
 const WHATSAPP = "573105559223";
-
-const CATEGORIES = [
-  { id:"micro", name:"Microgreens", short:"Microgreens", color:"#7DB23A", dark:"#4E8A24", bg:"#EAF4DA", cover:"img/micro-08.jpg",
-    desc:"Brotes tiernos de sabor intenso para dar color y frescura a tus platos.", unit:"g", sizes:["50 g","100 g"] },
-  { id:"flores", name:"Flores comestibles", short:"Flores", color:"#E0467C", dark:"#B42A5C", bg:"#FCE7EF", cover:"img/flor-11.jpg",
-    desc:"Flores orgánicas para decorar postres, cócteles y platos de autor.", unit:"u", sizes:["25 unidades","40 unidades"] },
-  { id:"baby", name:"Baby leaves", short:"Baby leaves", color:"#F39A1E", dark:"#C26F07", bg:"#FFF0D6", cover:"img/baby-01.jpg",
-    desc:"Hojas jóvenes y aromáticas para ensaladas gourmet y emplatados.", unit:"g", sizes:["50 g","100 g"] },
-];
-
-// [nombre, variedad/descripción, precio talla 1, precio talla 2, etiqueta opcional]
-const RAW = {
-  micro: [
-    ["Micro Acedera Verde","Cítrica · verde pálido",13200,25000],
-    ["Micro Acedera Roja","Cítrica · vena roja",13200,25000],
-    ["Micro Arveja-Guisante","Sugar Baby",9500,18000],
-    ["Micro Berros","Corn Salad",11000,18000],
-    ["Micro Brócoli","Calabrese",9500,18000],
-    ["Micro Cebolla","Junca Gold",15000,25000],
-    ["Micro Cilantro","Pati Morado",9500,18000],
-    ["Micro Girasol","Black Forest",9500,18000],
-    ["Micro Kale","Premier",9500,18000],
-    ["Micro Kohlrabi","Nabo",9500,18000],
-    ["Micro Mizuna Verde","Asiática verde",10000,21500],
-    ["Micro Mizuna Roja","Asiática roja",10000,21500],
-    ["Micro Mostaza","Picante",9500,18000],
-    ["Micro Nasturtium (Capuchina)","Leguminosa",9500,18000],
-    ["Micro Pac Choi","Acelga asiática verde",9500,18000],
-    ["Micro Rábano","Crimson verde",9500,18000],
-    ["Micro Rábano Morado","Sango morado",10000,19500],
-    ["Micro Remolacha","Acelga asiática",9500,18000],
-    ["Micro Repollo Morado","Red Acre",9500,18000],
-    ["Micro Rúgula","Rocket silvestre",9500,18000],
-    ["Micro Trébol Morado Silvestre","Oxalis morado cítrico",9500,18000],
-    ["Micro Turnip Morado","Nabo",9500,18000],
-    ["Micro Tatsoi","Asiático",9500,18000],
-    ["Micro Mix Asiático","Micro mizuna verde, mizuna roja, tatsoi y pac choi",11000,20000,"mix"],
-    ["Micro Mix Suave","Micro kale, turnip, brócoli y remolacha",11000,20000,"mix"],
-    ["Micro Mix Picante","Micro rábano verde, rábano morado, mostaza roja y rúgula",11000,20000,"mix"],
-    ["Micro Mix con Pétalos","Variedad de micro germinados con pétalos de flores comestibles",11500,21000,"mix"],
-  ],
-  flores: [ // precios: 25 unidades, 40 unidades
-    ["Nasturtium (Capuchina)","Naranja, amarilla y roja",8200,14500],
-    ["Estrella de Agapanto","Agapanto azul, ligeramente picante",8200,14500],
-    ["Viola Silvestre","Flor de viola aromática",8200,14500],
-    ["Moritas de Carretón","Flor de trébol rojo, cítrica",8200,14500],
-    ["Centaurea","Blanca con rosado, rosada pálida y morada · pequeñas",8200,14500],
-    ["Penthax","Rosado pálido · pequeñas",9000,15000],
-    ["Boca de Dragón","Tamaño mediano · amarillo, rojo y rosado",8200,14500],
-    ["Reseda","Flor pequeña · fucsia y blanco",8200,14500],
-    ["Pichón","Rojo · pequeño",8200,14500],
-    ["Dianthus Surtidos","Pequeños · rosa, blanco, fucsia y rojo",8200,14500],
-    ["Mini Pensamientos Surtidos","Colores surtidos",8200,14500],
-    ["Flores Comestibles Surtidas","Pensamientos, dianthus, boca de dragón, penthax, agapanto y nasturtium",8500,14500,"mix"],
-    ["Flores Surtidas Especial","Variedad de flores comestibles en un color específico (indícalo en las notas)",9000,16000,"mix"],
-    ["Flores de Saúco","Blancas en racimo",8000,14000],
-    ["Flor de Buganvilla Pergamino","Fucsia",8200,14500],
-    ["Flor Marigold Mini Bicolor","Amarilla y naranja · aromática pequeña",9500,18500],
-    ["Flor de Zulia","Pequeña y dulce · lavanda y rosada",8200,14500],
-  ],
-  baby: [
-    ["Baby Acedera Vena Roja","Baby leaf sorrel red veined",12500,23000,"imp"],
-    ["Baby Nasturtium (Capuchina)","Baby leaf",9500,17000],
-    ["Baby Acedera Verde","Sorrel cítrica",12500,23000],
-    ["Baby Rúgula","Rocket",11000,21500],
-    ["Baby Mizuna Verde","Mostaza japonesa mizuna",11000,21500],
-    ["Baby Mizuna Roja","Mostaza japonesa mizuna",11000,21500],
-    ["Baby Pac Choi","Acelga asiática tierna",11000,21500],
-    ["Baby Amaranto","Red Passion",12000,23000,"imp"],
-    ["Baby Leaf Mix","Hojas tiernas: mizunas, pac choi, acederas, mostaza roja, kale rizado, repollo morado, amaranto, brócoli, acelga, espinaca, rúgula, tatsoi y pétalos de flores comestibles",10000,16500,"mix"],
-    ["Medium Leaf Mix","Hojas medianas: mizunas, pac choi, acederas, mostaza roja, kale rizado, repollo morado, amaranto y brócoli",9500,15000,"mix"],
-    ["Huacatay Peruano","Aromática fuerte",9500,20000],
-    ["Tallitos de Siempre Viva (Verdebella)","Silvestre suave",9500,18000],
-    ["Baby Cilantro Magnum (Cimarrón)","Cilantro",4200,8200],
-  ],
-};
-const IMG_PREFIX = { micro:"micro", flores:"flor", baby:"baby" };
-
-const PRODUCTS = [];
-for (const cat of CATEGORIES) {
-  RAW[cat.id].forEach((r, i) => {
-    const n = String(i + 1).padStart(2, "0");
-    PRODUCTS.push({ id:`${cat.id}-${n}`, cat:cat.id, name:r[0], variety:r[1], prices:[r[2], r[3]], tag:r[4] || null,
-      img:`img/${IMG_PREFIX[cat.id]}-${n}.jpg` });
-  });
-}
-const byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
-const catById = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 
 /* ---------- Estado ---------- */
 const fmt = n => "$ " + n.toLocaleString("es-CO");
@@ -488,6 +405,8 @@ const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase
 let cart = load("frescania-cart", {});           // { "productId|sizeIndex": qty }
 const chosenSize = {};                            // productId -> 0|1
 let activeCat = "all";
+let OFF = new Set();                              // productos apagados desde admin.html
+const isOn = p => !OFF.has(p.id);
 let query = "";
 
 function load(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }
@@ -501,12 +420,12 @@ function renderCats(){
   $("#cats").innerHTML = CATEGORIES.map(c => `
     <button class="cat-card" style="--c:${c.color}" data-cat="${c.id}" aria-pressed="${activeCat===c.id}">
       <img src="${c.cover}" alt="" loading="lazy">
-      <span><strong>${c.name}</strong><small>${RAW[c.id].length} productos · ${c.sizes.join(" / ")}</small></span>
+      <span><strong>${c.name}</strong><small>${PRODUCTS.filter(p => p.cat === c.id && isOn(p)).length} productos · ${c.sizes.join(" / ")}</small></span>
     </button>`).join("");
   const tabs = [{ id:"all", short:"Todo", color:"#6B4A2B" }, ...CATEGORIES];
   $("#tabs").innerHTML = tabs.map(t => `
     <button class="tab" role="tab" style="--c:${t.color}" data-cat="${t.id}" aria-selected="${activeCat===t.id}">
-      ${t.short}<span class="n">${t.id==="all" ? PRODUCTS.length : RAW[t.id].length}</span>
+      ${t.short}<span class="n">${PRODUCTS.filter(p => (t.id === "all" || p.cat === t.id) && isOn(p)).length}</span>
     </button>`).join("");
 }
 function setCat(id, scroll){
@@ -525,10 +444,11 @@ function cardHTML(p){
   const s = chosenSize[p.id] ?? 0;
   const key = `${p.id}|${s}`;
   const qty = cart[key] || 0;
-  const tag = p.tag === "mix" ? `<span class="tag mix">Mix</span>` : p.tag === "imp" ? `<span class="tag imp">Importado</span>` : "";
+  const on = isOn(p);
+  const tag = !on ? `<span class="tag agot">Agotado</span>` : p.tag === "mix" ? `<span class="tag mix">Mix</span>` : p.tag === "imp" ? `<span class="tag imp">Importado</span>` : "";
   const long = p.variety.length > 70;
   return `
-  <article class="card" data-id="${p.id}">
+  <article class="card${on ? "" : " off"}" data-id="${p.id}"${on ? "" : ' aria-label="' + esc(p.name) + ', agotado"'}>
     <div class="ph">${tag}<img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="400" height="300"></div>
     <div class="body">
       <div>
@@ -541,7 +461,7 @@ function cardHTML(p){
       </div>
       <div class="buy">
         <div class="price">${fmt(p.prices[s])}<small>${c.sizes[s]}</small></div>
-        ${qty ? stepperHTML(key, qty) : `<button class="add" data-add aria-label="Agregar ${esc(p.name)} ${c.sizes[s]}">
+        ${!on ? `<span class="soldout">No disponible</span>` : qty ? stepperHTML(key, qty) : `<button class="add" data-add aria-label="Agregar ${esc(p.name)} ${c.sizes[s]}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar</button>`}
       </div>
     </div>
@@ -557,7 +477,8 @@ function renderSections(){
   const cats = CATEGORIES.filter(c => activeCat === "all" || c.id === activeCat);
   let html = "", total = 0;
   for (const c of cats) {
-    const items = PRODUCTS.filter(p => p.cat === c.id && (!q || norm(p.name + " " + p.variety).includes(q)));
+    const items = PRODUCTS.filter(p => p.cat === c.id && (!q || norm(p.name + " " + p.variety).includes(q)))
+      .sort((a, b) => isOn(b) - isOn(a));
     total += items.length;
     if (!items.length) continue;
     html += `
@@ -584,6 +505,7 @@ $("#sections").addEventListener("click", e => {
     const v = card.querySelector(".var"); v.classList.toggle("open");
     e.target.textContent = v.classList.contains("open") ? "Ver menos" : "Ver más"; return;
   }
+  if (!isOn(p)) return;
   const sz = e.target.closest("[data-size]");
   if (sz) { chosenSize[id] = +sz.dataset.size; refreshCard(id); return; }
   if (e.target.closest("[data-add]")) {
@@ -623,7 +545,7 @@ function changeQty(key, d){
 function cartLines(){
   return Object.entries(cart).map(([key, qty]) => {
     const [id, s] = key.split("|"); const p = byId[id];
-    if (!p) return null;
+    if (!p || !isOn(p)) return null;
     return { key, qty, p, size: catById[p.cat].sizes[+s], price: p.prices[+s], sub: p.prices[+s] * qty };
   }).filter(Boolean);
 }
@@ -724,7 +646,23 @@ function toast(t){
   clearTimeout(tTimer); tTimer = setTimeout(() => $("#toast").classList.remove("on"), 1800);
 }
 
-renderCats(); renderSections(); renderCart();
+/* ---------- Disponibilidad (se cambia desde admin.html) ---------- */
+async function loadAvailability(){
+  try {
+    const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 4000);
+    const r = await fetch(`disponibilidad.json?v=${Date.now()}`, { cache:"no-store", signal:ctrl.signal });
+    if (!r.ok) return;
+    const d = await r.json();
+    OFF = new Set(Array.isArray(d.apagados) ? d.apagados : []);
+  } catch {}
+}
+function purgeCart(){
+  const gone = Object.keys(cart).filter(k => { const p = byId[k.split("|")[0]]; return !p || !isOn(p); });
+  if (!gone.length) return;
+  gone.forEach(k => delete cart[k]); save();
+  setTimeout(() => toast(gone.length === 1 ? "Un producto de tu pedido se agotó y lo quitamos" : `${gone.length} productos de tu pedido se agotaron y los quitamos`), 400);
+}
+loadAvailability().then(() => { purgeCart(); renderCats(); renderSections(); renderCart(); });
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
