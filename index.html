@@ -125,6 +125,8 @@ main{padding-bottom:60px}
 .card.off .ph img{filter:grayscale(1);opacity:.45}
 .card.off h3,.card.off .price{color:var(--texto-suave)}
 .card.off .sizes button{pointer-events:none;opacity:.55}
+.sizes button[disabled]{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.left{align-self:flex-start;margin-top:-2px;padding:2px 10px;border-radius:999px;background:var(--amarillo-claro);border:1px solid var(--amarillo);color:var(--naranja-osc);font-size:12px;font-weight:900}
 .tag.agot{background:var(--cafe);color:var(--blanco)}
 .soldout{flex:none;height:42px;padding:0 14px;border-radius:999px;border:2px dashed var(--linea);background:transparent;color:var(--texto-suave);font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;cursor:default}
 .more{border:0;background:none;padding:0;font-size:13px;font-weight:800;color:var(--naranja-osc);text-decoration:underline;align-self:flex-start}
@@ -406,7 +408,14 @@ let cart = load("frescania-cart", {});           // { "productId|sizeIndex": qty
 const chosenSize = {};                            // productId -> 0|1
 let activeCat = "all";
 let OFF = new Set();                              // productos apagados desde admin.html
-const isOn = p => !OFF.has(p.id);
+let STOCK = {};                                   // productId -> gramos/unidades disponibles (admin.html)
+const amt = (p, s) => catById[p.cat].amounts[s];
+const stockOf = p => Number.isFinite(STOCK[p.id]) ? STOCK[p.id] : null;   // null = sin límite
+const isOn = p => !OFF.has(p.id) && (stockOf(p) === null || stockOf(p) >= amt(p, 0));
+// gramos/unidades de este producto que ya están en el carrito (opcionalmente sin contar una línea)
+const inCart = (p, skipKey) => Object.entries(cart).reduce((a, [k, q]) => {
+  const [id, s] = k.split("|"); return id === p.id && k !== skipKey ? a + amt(p, +s) * q : a; }, 0);
+const fits = (p, s, qty) => stockOf(p) === null || inCart(p, `${p.id}|${s}`) + amt(p, s) * qty <= stockOf(p);
 let query = "";
 
 function load(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }
@@ -456,8 +465,9 @@ function cardHTML(p){
         <p class="var">${esc(p.variety)}</p>
         ${long ? `<button class="more" data-more>Ver más</button>` : ""}
       </div>
+      ${on && stockOf(p) !== null && stockOf(p) <= 3 * amt(p, 1) ? `<span class="left">¡Últimos ${unitName(p, stockOf(p))}!</span>` : ""}
       <div class="sizes" role="radiogroup" aria-label="Presentación">
-        ${c.sizes.map((lbl, i) => `<button role="radio" aria-checked="${i===s}" data-size="${i}">${lbl}</button>`).join("")}
+        ${c.sizes.map((lbl, i) => `<button role="radio" aria-checked="${i===s}" data-size="${i}"${on && stockOf(p) !== null && amt(p, i) > stockOf(p) ? ` disabled title="Solo quedan ${unitName(p, stockOf(p))}"` : ""}>${lbl}</button>`).join("")}
       </div>
       <div class="buy">
         <div class="price">${fmt(p.prices[s])}<small>${c.sizes[s]}</small></div>
@@ -510,7 +520,7 @@ $("#sections").addEventListener("click", e => {
   if (sz) { chosenSize[id] = +sz.dataset.size; refreshCard(id); return; }
   if (e.target.closest("[data-add]")) {
     const s = chosenSize[id] ?? 0;
-    changeQty(`${id}|${s}`, 1);
+    if (!changeQty(`${id}|${s}`, 1)) return;
     toast(`${p.name} (${catById[p.cat].sizes[s]}) agregado`);
     refreshCard(id);
     document.querySelector(`.card[data-id="${id}"] [data-inc]`)?.focus();
@@ -539,8 +549,14 @@ $("#q").addEventListener("input", e => {
 /* ---------- Carrito ---------- */
 function changeQty(key, d){
   const n = (cart[key] || 0) + d;
+  const [id, s] = key.split("|"), p = byId[id];
+  if (d > 0 && p && !fits(p, +s, n)) {
+    toast(`Solo hay ${unitName(p, stockOf(p))} de ${p.name}`);
+    return false;
+  }
   if (n <= 0) delete cart[key]; else cart[key] = Math.min(n, 99);
   save(); renderCart();
+  return true;
 }
 function cartLines(){
   return Object.entries(cart).map(([key, qty]) => {
@@ -654,13 +670,27 @@ async function loadAvailability(){
     if (!r.ok) return;
     const d = await r.json();
     OFF = new Set(Array.isArray(d.apagados) ? d.apagados : []);
+    STOCK = d.stock && typeof d.stock === "object" ? d.stock : {};
   } catch {}
 }
 function purgeCart(){
   const gone = Object.keys(cart).filter(k => { const p = byId[k.split("|")[0]]; return !p || !isOn(p); });
-  if (!gone.length) return;
-  gone.forEach(k => delete cart[k]); save();
-  setTimeout(() => toast(gone.length === 1 ? "Un producto de tu pedido se agotó y lo quitamos" : `${gone.length} productos de tu pedido se agotaron y los quitamos`), 400);
+  gone.forEach(k => delete cart[k]);
+  // Si hay menos inventario que lo que está en el carrito, baja cantidades (primero la presentación grande)
+  let trimmed = 0;
+  for (const p of PRODUCTS) {
+    if (stockOf(p) === null) continue;
+    for (const s of [1, 0]) {
+      const k = `${p.id}|${s}`;
+      while (cart[k] && inCart(p) > stockOf(p)) { cart[k]--; trimmed++; if (!cart[k]) delete cart[k]; }
+    }
+  }
+  if (!gone.length && !trimmed) return;
+  save();
+  const msg = gone.length
+    ? (gone.length === 1 ? "Un producto de tu pedido se agotó y lo quitamos" : `${gone.length} productos de tu pedido se agotaron y los quitamos`)
+    : "Ajustamos tu pedido al inventario disponible";
+  setTimeout(() => toast(msg), 400);
 }
 loadAvailability().then(() => { purgeCart(); renderCats(); renderSections(); renderCart(); });
 </script>

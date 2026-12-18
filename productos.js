@@ -8,11 +8,11 @@
    ========================================================= */
 const CATEGORIES = [
   { id:"micro", name:"Microgreens", short:"Microgreens", color:"#7DB23A", dark:"#4E8A24", bg:"#EAF4DA", cover:"img/micro-08.jpg",
-    desc:"Brotes tiernos de sabor intenso para dar color y frescura a tus platos.", unit:"g", sizes:["50 g","100 g"] },
+    desc:"Brotes tiernos de sabor intenso para dar color y frescura a tus platos.", unit:"g", sizes:["50 g","100 g"], amounts:[50,100] },
   { id:"flores", name:"Flores comestibles", short:"Flores", color:"#E0467C", dark:"#B42A5C", bg:"#FCE7EF", cover:"img/flor-11.jpg",
-    desc:"Flores orgánicas para decorar postres, cócteles y platos de autor.", unit:"u", sizes:["25 unidades","40 unidades"] },
+    desc:"Flores orgánicas para decorar postres, cócteles y platos de autor.", unit:"u", sizes:["25 unidades","40 unidades"], amounts:[25,40] },
   { id:"baby", name:"Baby leaves", short:"Baby leaves", color:"#F39A1E", dark:"#C26F07", bg:"#FFF0D6", cover:"img/baby-01.jpg",
-    desc:"Hojas jóvenes y aromáticas para ensaladas gourmet y emplatados.", unit:"g", sizes:["50 g","100 g"] },
+    desc:"Hojas jóvenes y aromáticas para ensaladas gourmet y emplatados.", unit:"g", sizes:["50 g","100 g"], amounts:[50,100] },
 ];
 
 // [nombre, variedad/descripción, precio talla 1, precio talla 2, etiqueta opcional]
@@ -93,3 +93,6 @@ for (const cat of CATEGORIES) {
 }
 const byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
 const catById = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+// Cantidad en gramos o unidades: unitName(p, 120) → "120 g" / "120 unidades"
+const unitName = (p, n) => catById[p.cat].unit === "u" ? `${n} ${n === 1 ? "unidad" : "unidades"}` : `${n} g`;

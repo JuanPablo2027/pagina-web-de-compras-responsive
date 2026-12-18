@@ -19,6 +19,8 @@ Abre **`admin.html`** (por ejemplo `https://juanpablo2027.github.io/pagina-web-d
 
 - Entras con una **llave de acceso de GitHub** (fine-grained token) que solo tenga acceso a este repositorio con el permiso **Contents: Read and write**. El panel explica cómo crearla.
 - Cada producto tiene un interruptor. Al pulsar **Guardar cambios**, el panel actualiza `disponibilidad.json` en este repositorio y GitHub Pages vuelve a publicar la tienda en 1–2 minutos.
+- En **Disponible** escribes cuántos gramos (o unidades, en flores) tienes de cada producto. Vacío = sin límite. La tienda no deja pedir más que eso, deshabilita las presentaciones que no alcanzan y muestra “¡Últimos…!” cuando queda poco. Con menos de la presentación más pequeña, el producto sale como agotado.
+- El inventario **no baja solo** con los pedidos (llegan por WhatsApp): actualízalo en el panel cuando confirmes o despaches.
 - En la tienda, los productos apagados se muestran como **Agotado**, al final de su categoría, y no se pueden agregar al carrito. Si un cliente ya los tenía en su carrito, se quitan automáticamente.
 - La llave se guarda solo en el navegador donde entras. Usa **Cerrar sesión** en equipos compartidos. Si alguien la obtiene, bórrala en GitHub (Settings → Developer settings → Personal access tokens) y crea otra.
 

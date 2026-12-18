@@ -91,11 +91,13 @@ details.help code{background:var(--amarillo-claro);padding:1px 6px;border-radius
 .cat-head h2 i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 .cat-head .n{font-weight:800;color:var(--texto-suave);font-size:14px}
 .cat-head .sp{flex:1}
+.acts{display:flex;gap:6px}
 .mini{height:34px;padding:0 12px;border-radius:999px;border:2px solid var(--linea);background:var(--blanco);font-weight:800;font-size:13px;color:var(--cafe)}
 .mini:hover{border-color:var(--cafe)}
 .list{background:var(--blanco);border:1px solid #F3EADB;border-radius:var(--radio);box-shadow:var(--sombra);overflow:hidden}
-.row{display:flex;align-items:center;gap:14px;padding:10px 16px;border-top:1px solid #F5EEE2;transition:background .15s}
+.row{display:flex;align-items:flex-start;gap:14px;padding:10px 16px;border-top:1px solid #F5EEE2;transition:background .15s}
 .row:first-child{border-top:0}
+.row .sw,.row .state{margin-top:12px}
 .row img{width:52px;height:52px;object-fit:contain;flex:none;border-radius:12px;background:radial-gradient(circle,#fff 55%,#FFFBF3);mix-blend-mode:multiply;transition:filter .15s,opacity .15s}
 .row .t{flex:1;min-width:0}
 .row h3{margin:0;font-size:16px;font-weight:900;color:var(--cafe-osc);line-height:1.2}
@@ -107,6 +109,20 @@ details.help code{background:var(--amarillo-claro);padding:1px 6px;border-radius
 .row.is-off h3{color:var(--texto-suave)}
 .row.is-off .state{color:var(--texto-suave)}
 .row.dirty{box-shadow:inset 4px 0 0 var(--naranja)}
+.stk{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:8px}
+.stk label{font-size:13px;font-weight:900;color:var(--cafe)}
+.stk .box{display:inline-flex;align-items:center;height:36px;border:2px solid var(--linea);border-radius:10px;background:var(--blanco);padding:0 10px 0 4px;transition:border-color .15s}
+.stk .box:focus-within{border-color:var(--naranja)}
+.stk input{width:84px;height:100%;border:0;background:transparent;text-align:right;font-weight:900;font-size:15px;padding:0 6px;-moz-appearance:textfield;appearance:textfield}
+.stk input::-webkit-outer-spin-button,.stk input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.stk input:focus{outline:none}
+.stk input::placeholder{font-weight:700;color:#B9A88F;font-size:13px}
+.stk .u{font-size:13px;font-weight:800;color:var(--texto-suave)}
+.stk .hint{font-size:12px;font-weight:800;color:var(--naranja-osc)}
+.stk .hint:empty{display:none}
+.row.is-off .stk label{color:var(--texto-suave)}
+.head .tip{margin-top:8px;font-size:14px;color:var(--cafe);background:var(--amarillo-claro);border:1px solid var(--amarillo);border-radius:12px;padding:8px 12px;display:inline-block}
+.row .pend:empty{display:none}
 .row .pend{display:block;font-size:11px;color:var(--naranja-osc);font-weight:900;text-transform:uppercase;letter-spacing:.3px}
 
 /* Switch */
@@ -145,6 +161,9 @@ body.saving-space{padding-bottom:96px}
   .chips{width:100%}
   .chip{flex:1;padding:0 8px}
   .top .wrap{gap:6px}
+  .cat-head h2{flex-basis:100%}
+  .cat-head .sp{display:none}
+  .cat-head .acts{margin-left:auto}
   .logo svg{height:44px}
   .link{font-size:14px;padding:8px 6px}
   .savebar .wrap{gap:10px}
@@ -228,7 +247,8 @@ body.saving-space{padding-bottom:96px}
   <div class="wrap">
     <div class="head">
       <h1>Disponibilidad de productos</h1>
-      <p>Apaga lo que no tengas y la tienda lo mostrará como <b>Agotado</b>. Prende cuando vuelva a haber.</p>
+      <p>Apaga lo que no tengas y la tienda lo mostrará como <b>Agotado</b>. En <b>Disponible</b> escribe los gramos (o unidades, en flores) que tienes: nadie podrá pedir más que eso. Déjalo vacío para no poner límite.</p>
+      <p class="tip">💡 El inventario no baja solo con los pedidos de WhatsApp: actualízalo cuando confirmes o despaches.</p>
       <div id="notice"></div>
     </div>
     <div class="stats">
@@ -281,6 +301,7 @@ const fmt = n => "$ " + n.toLocaleString("es-CO");
 let token = "";
 let remoteOff = new Set();   // lo que está guardado en GitHub
 let localOff = new Set();    // lo que se ve en pantalla
+let remoteStock = {}, localStock = {};   // productId -> gramos/unidades disponibles
 let sha = null;
 let filter = "all", query = "";
 
@@ -302,8 +323,9 @@ async function fetchRemote(){
     sha = d.sha;
     const j = JSON.parse(b64decode(d.content));
     remoteOff = new Set((j.apagados || []).filter(id => byId[id]));
+    remoteStock = Object.fromEntries(Object.entries(j.stock || {}).filter(([id, v]) => byId[id] && Number.isFinite(v) && v >= 0));
   } catch (e) {
-    if (e.status === 404) { sha = null; remoteOff = new Set(); } else throw e;
+    if (e.status === 404) { sha = null; remoteOff = new Set(); remoteStock = {}; } else throw e;
   }
 }
 
@@ -325,7 +347,7 @@ async function enter(t, remember){
   token = t;
   await gh("");                 // comprueba que la llave abre el repositorio
   await fetchRemote();
-  localOff = new Set(remoteOff);
+  localOff = new Set(remoteOff); localStock = { ...remoteStock };
   try {
     (remember ? localStorage : sessionStorage).setItem(KEY, t);
     (remember ? sessionStorage : localStorage).removeItem(KEY);
@@ -345,20 +367,48 @@ $("#loginForm").addEventListener("submit", async e => {
 $("#logout").onclick = () => {
   if (pending().length && !confirm("Tienes cambios sin guardar. ¿Salir de todas formas?")) return;
   try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch {}
-  token = ""; localOff = new Set(); remoteOff = new Set(); updateBar(); showLogin();
+  token = ""; localOff = new Set(); remoteOff = new Set(); localStock = {}; remoteStock = {}; updateBar(); showLogin();
 };
 
 /* ---------- Panel ---------- */
-const pending = () => PRODUCTS.filter(p => localOff.has(p.id) !== remoteOff.has(p.id));
+const stockIn = (m, id) => Number.isFinite(m[id]) ? m[id] : null;      // null = sin límite
+const sizeAmt = (p, i) => catById[p.cat].amounts[i];
+const unitShort = p => catById[p.cat].unit === "u" ? "unidades" : "g";
+const changed = p => localOff.has(p.id) !== remoteOff.has(p.id) || stockIn(localStock, p.id) !== stockIn(remoteStock, p.id);
+const pending = () => PRODUCTS.filter(changed);
+const noStock = p => { const v = stockIn(localStock, p.id); return v !== null && v < sizeAmt(p, 0); };
+const sells = p => !localOff.has(p.id) && !noStock(p);                 // ¿se puede comprar en la tienda?
 
+function stateText(p){
+  if (localOff.has(p.id)) return "Apagado";
+  if (noStock(p)) return "Sin inventario";
+  return "Disponible";
+}
+function hintText(p){
+  const v = stockIn(localStock, p.id), c = catById[p.cat];
+  if (v === null) return "";
+  if (v < sizeAmt(p, 0)) return `Se verá agotado: el mínimo es ${c.sizes[0]}`;
+  if (v < sizeAmt(p, 1)) return `Solo se podrá pedir ${c.sizes[0]}`;
+  return "";
+}
+function rowClass(p){
+  return `row ${sells(p) ? "is-on" : "is-off"}${changed(p) ? " dirty" : ""}`;
+}
 function rowHTML(p){
-  const on = !localOff.has(p.id), dirty = on === remoteOff.has(p.id);
+  const on = !localOff.has(p.id), v = stockIn(localStock, p.id);
   const c = catById[p.cat];
-  return `<div class="row ${on ? "is-on" : "is-off"}${dirty ? " dirty" : ""}" data-id="${p.id}">
+  return `<div class="${rowClass(p)}" data-id="${p.id}">
     <img src="${p.img}" alt="" loading="lazy">
-    <div class="t"><h3>${esc(p.name)}</h3><p>${esc(p.variety)} · ${fmt(p.prices[0])} / ${c.sizes[0]}</p></div>
-    <span class="state">${on ? "Disponible" : "Apagado"}${dirty ? `<span class="pend">Sin guardar</span>` : ""}</span>
-    <button class="sw" role="switch" aria-checked="${on}" aria-label="${esc(p.name)}: ${on ? "disponible" : "apagado"}" data-sw="${p.id}"></button>
+    <div class="t">
+      <h3>${esc(p.name)}</h3><p>${esc(p.variety)} · ${fmt(p.prices[0])} / ${c.sizes[0]}</p>
+      <div class="stk">
+        <label for="stk-${p.id}">Disponible</label>
+        <span class="box"><input id="stk-${p.id}" type="number" inputmode="numeric" min="0" step="1" placeholder="Sin límite" value="${v ?? ""}" data-stk="${p.id}"><span class="u">${unitShort(p)}</span></span>
+        <span class="hint">${hintText(p)}</span>
+      </div>
+    </div>
+    <span class="state"><span class="st">${stateText(p)}</span><span class="pend">${changed(p) ? "Sin guardar" : ""}</span></span>
+    <button class="sw" role="switch" aria-checked="${on}" aria-label="${esc(p.name)}: ${on ? "prendido" : "apagado"}" data-sw="${p.id}"></button>
   </div>`;
 }
 function render(){
@@ -367,28 +417,34 @@ function render(){
   for (const c of CATEGORIES) {
     const all = PRODUCTS.filter(p => p.cat === c.id);
     const items = all.filter(p => (!q || norm(p.name + " " + p.variety).includes(q)) &&
-      (filter === "all" || (filter === "on") === !localOff.has(p.id)));
+      (filter === "all" || (filter === "on") === sells(p)));
     if (!items.length) continue;
-    const onN = all.filter(p => !localOff.has(p.id)).length;
     html += `<section class="cat" style="--c:${c.color}">
       <div class="cat-head">
-        <h2><i></i>${c.name}</h2><span class="n">${onN} de ${all.length} disponibles</span><span class="sp"></span>
-        <button class="mini" data-all-on="${c.id}">Prender todos</button>
-        <button class="mini" data-all-off="${c.id}">Apagar todos</button>
+        <h2><i></i>${c.name}</h2><span class="n" data-n="${c.id}"></span><span class="sp"></span>
+        <span class="acts"><button class="mini" data-all-on="${c.id}">Prender todos</button>
+        <button class="mini" data-all-off="${c.id}">Apagar todos</button></span>
       </div>
       <div class="list">${items.map(rowHTML).join("")}</div>
     </section>`;
   }
   $("#cats").innerHTML = html || `<div class="empty">No hay productos que coincidan.</div>`;
-  const offN = PRODUCTS.filter(p => localOff.has(p.id)).length;
-  $("#sOn").textContent = PRODUCTS.length - offN; $("#sOff").textContent = offN;
+  updateCounts();
+}
+function updateCounts(){
+  const onN = PRODUCTS.filter(sells).length;
+  $("#sOn").textContent = onN; $("#sOff").textContent = PRODUCTS.length - onN;
+  document.querySelectorAll("[data-n]").forEach(el => {
+    const all = PRODUCTS.filter(p => p.cat === el.dataset.n);
+    el.textContent = `${all.filter(sells).length} de ${all.length} disponibles`;
+  });
   updateBar();
 }
 function updateBar(){
   const n = pending().length;
   $("#savebar").classList.toggle("on", n > 0);
   document.body.classList.toggle("saving-space", n > 0);
-  $("#pendTxt").textContent = n === 1 ? "1 cambio sin guardar" : `${n} cambios sin guardar`;
+  $("#pendTxt").textContent = n === 1 ? "1 producto con cambios sin guardar" : `${n} productos con cambios sin guardar`;
 }
 $("#cats").addEventListener("click", e => {
   const sw = e.target.closest("[data-sw]");
@@ -406,13 +462,32 @@ $("#cats").addEventListener("click", e => {
     render();
   }
 });
+// Inventario: se actualiza la fila sin redibujar, para no perder el cursor
+$("#cats").addEventListener("input", e => {
+  const inp = e.target.closest("[data-stk]"); if (!inp) return;
+  const p = byId[inp.dataset.stk], raw = inp.value.trim();
+  const n = Math.floor(Number(raw));
+  if (raw === "" || !Number.isFinite(n)) delete localStock[p.id];
+  else localStock[p.id] = Math.min(Math.max(n, 0), 1000000);
+  const row = inp.closest(".row");
+  row.className = rowClass(p);
+  row.querySelector(".hint").textContent = hintText(p);
+  row.querySelector(".st").textContent = stateText(p);
+  row.querySelector(".pend").textContent = changed(p) ? "Sin guardar" : "";
+  updateCounts();
+});
+$("#cats").addEventListener("change", e => {   // al salir del campo, muestra el número ya limpio
+  const inp = e.target.closest("[data-stk]"); if (!inp) return;
+  const v = stockIn(localStock, inp.dataset.stk); inp.value = v ?? "";
+});
+$("#cats").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-stk]")) e.target.blur(); });
 document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
   filter = b.dataset.f;
   document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b));
   render();
 });
 $("#q").addEventListener("input", e => { query = e.target.value; render(); });
-$("#discard").onclick = () => { localOff = new Set(remoteOff); render(); notice(""); };
+$("#discard").onclick = () => { localOff = new Set(remoteOff); localStock = { ...remoteStock }; render(); notice(""); };
 addEventListener("beforeunload", e => { if (pending().length) { e.preventDefault(); e.returnValue = ""; } });
 
 /* ---------- Guardar ---------- */
@@ -420,19 +495,30 @@ function notice(text, kind){
   $("#notice").innerHTML = text ? `<div class="notice ${kind}">${kind === "wait" ? '<span class="spin"></span>' : kind === "ok" ? "✓" : "!"}<span>${text}</span></div>` : "";
 }
 function commitMessage(changes){
-  const off = changes.filter(p => localOff.has(p.id)).map(p => p.name);
-  const on = changes.filter(p => !localOff.has(p.id)).map(p => p.name);
+  const offDiff = changes.filter(p => localOff.has(p.id) !== remoteOff.has(p.id));
+  const off = offDiff.filter(p => localOff.has(p.id)).map(p => p.name);
+  const on = offDiff.filter(p => !localOff.has(p.id)).map(p => p.name);
+  const inv = changes.filter(p => stockIn(localStock, p.id) !== stockIn(remoteStock, p.id))
+    .map(p => { const v = stockIn(localStock, p.id); return `${p.name} ${v === null ? "sin límite" : unitName(p, v)}`; });
   const list = a => a.length > 4 ? `${a.slice(0, 4).join(", ")} y ${a.length - 4} más` : a.join(", ");
-  return "Disponibilidad: " + [off.length ? `apaga ${list(off)}` : "", on.length ? `prende ${list(on)}` : ""].filter(Boolean).join("; ");
+  return "Disponibilidad: " + [off.length ? `apaga ${list(off)}` : "", on.length ? `prende ${list(on)}` : "",
+    inv.length ? `inventario ${list(inv)}` : ""].filter(Boolean).join("; ");
+}
+function snapshot(off, stock){   // contenido de disponibilidad.json (sin fecha)
+  return {
+    apagados: PRODUCTS.filter(p => off.has(p.id)).map(p => p.id),
+    stock: Object.fromEntries(PRODUCTS.filter(p => stockIn(stock, p.id) !== null).map(p => [p.id, stock[p.id]])),
+  };
 }
 async function put(){
-  const body = { apagados: PRODUCTS.filter(p => localOff.has(p.id)).map(p => p.id), actualizado: new Date().toISOString() };
+  const body = { ...snapshot(localOff, localStock), actualizado: new Date().toISOString() };
   return gh(`/contents/${FILE}`, { method:"PUT", body: JSON.stringify({
     message: commitMessage(pending()), branch: BRANCH, ...(sha ? { sha } : {}),
     content: b64encode(JSON.stringify(body, null, 2) + "\n") }) });
 }
 $("#saveBtn").onclick = async () => {
   const btn = $("#saveBtn"); if (!pending().length) return;
+  document.activeElement?.blur?.();
   btn.disabled = true; btn.textContent = "Guardando…"; notice("Guardando cambios…", "wait");
   try {
     let res;
@@ -440,15 +526,16 @@ $("#saveBtn").onclick = async () => {
     catch (e) {
       if (e.status !== 409 && e.status !== 422) throw e;
       // Alguien guardó antes (otro dispositivo): aplica tus cambios sobre lo más reciente.
-      const mine = pending().map(p => [p.id, localOff.has(p.id)]);
+      const mine = pending().map(p => [p.id, localOff.has(p.id), stockIn(localStock, p.id)]);
       await fetchRemote();
-      localOff = new Set(remoteOff); mine.forEach(([id, off]) => off ? localOff.add(id) : localOff.delete(id));
+      localOff = new Set(remoteOff); localStock = { ...remoteStock };
+      mine.forEach(([id, off, v]) => { off ? localOff.add(id) : localOff.delete(id); v === null ? delete localStock[id] : localStock[id] = v; });
       res = await put();
     }
     sha = res.content.sha;
-    remoteOff = new Set(localOff);
+    remoteOff = new Set(localOff); remoteStock = { ...localStock };
     render();
-    waitForStore(new Set(remoteOff));
+    waitForStore(JSON.stringify(snapshot(remoteOff, remoteStock)));
   } catch (e) {
     notice("No se pudo guardar. " + errText(e), "err");
     if (e.status === 401) { setTimeout(() => $("#logout").click(), 1500); }
@@ -460,14 +547,16 @@ let waitId = 0;
 async function waitForStore(expected){
   const my = ++waitId, t0 = Date.now();
   notice("Guardado. Publicando en la tienda… (suele tardar 1–2 minutos)", "wait");
-  const same = a => a.size === expected.size && [...a].every(x => expected.has(x));
   while (my === waitId && Date.now() - t0 < 6 * 60e3) {
     await new Promise(r => setTimeout(r, 10e3));
     try {
       const r = await fetch(`${FILE}?v=${Date.now()}`, { cache:"no-store" });
-      if (r.ok && same(new Set((await r.json()).apagados || []))) {
-        if (my === waitId) notice("Listo, los cambios ya se ven en la tienda.", "ok");
-        return;
+      if (r.ok) {
+        const j = await r.json();
+        if (JSON.stringify(snapshot(new Set(j.apagados || []), j.stock || {})) === expected) {
+          if (my === waitId) notice("Listo, los cambios ya se ven en la tienda.", "ok");
+          return;
+        }
       }
     } catch {}
   }
