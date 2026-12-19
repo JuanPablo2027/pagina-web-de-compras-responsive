@@ -31,3 +31,11 @@ Abre `index.html` en el navegador, o sirve la carpeta:
 ```bash
 python3 -m http.server 8000
 ```
+
+## Historial de pedidos (pestaña Pedidos del administrador)
+
+- Lista de pedidos con filtros por periodo, estado y búsqueda (cliente, teléfono, producto o N°), resumen de ventas y detalle de cada pedido.
+- Estados: Nuevo, Confirmado, Entregado y Cancelado.
+- **Exportar**: Excel (.xlsx, con hojas “Pedidos” y “Detalle”) o CSV (separado por `;`, abre bien en Excel en español). Exporta lo que esté filtrado.
+- **Por ahora muestra datos de ejemplo.** Falta conectar la base de datos donde la tienda guardará cada pedido; el código está en `admin-pedidos.js` (objeto `Fuente`).
+

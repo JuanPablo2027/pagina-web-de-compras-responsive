@@ -26,7 +26,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--verde);outline-offset:2px;border-radius:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 [hidden]{display:none!important}
 
 /* Header */
@@ -151,8 +151,124 @@ body.saving-space{padding-bottom:96px}
 .spin{width:16px;height:16px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:r .8s linear infinite;flex:none}
 @keyframes r{to{transform:rotate(360deg)}}
 
+/* ---------- Pestañas ---------- */
+.tabsnav{display:flex;gap:6px;margin:22px 0 0;padding:5px;background:var(--blanco);border:1px solid var(--linea);border-radius:999px;width:max-content;max-width:100%;box-shadow:var(--sombra)}
+.tabsnav button{border:0;background:transparent;height:40px;padding:0 20px;border-radius:999px;font-weight:900;font-size:15px;color:var(--cafe);display:inline-flex;align-items:center;gap:8px}
+.tabsnav button[aria-selected=true]{background:var(--cafe);color:var(--blanco)}
+.tabsnav .cnt{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--naranja);color:var(--blanco);font-size:12px;display:inline-grid;place-items:center}
+.tabsnav .cnt:empty{display:none}
+
+/* ---------- Pedidos ---------- */
+.demo{margin-top:12px;padding:12px 16px;border-radius:14px;background:#EEF3FB;border:1px dashed #8FA9D6;color:#2D4A7A;font-weight:700;font-size:14px}
+.demo b{font-weight:900}
+.stats.four .stat{min-width:150px}
+.stat.money b{color:var(--cafe)}
+.stat.new b{color:var(--naranja-osc)}
+.otools{flex-wrap:wrap}
+.sel{height:44px;border:2px solid var(--linea);border-radius:999px;background:var(--blanco);padding:0 36px 0 16px;font-weight:800;color:var(--cafe);appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B4A2B' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+.sel:focus{outline:none;border-color:var(--naranja)}
+.dates{display:flex;gap:6px;align-items:center;font-weight:800;color:var(--texto-suave);font-size:14px}
+.dates input{height:44px;border:2px solid var(--linea);border-radius:12px;background:var(--blanco);padding:0 10px;font-weight:700}
+.dates input:focus{outline:none;border-color:var(--naranja)}
+.ochips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.ochips .chip{display:inline-flex;align-items:center;gap:6px}
+.ochips .chip .n{font-size:12px;opacity:.75}
+.exp{position:relative;margin-left:auto}
+.exp-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:15;min-width:260px;background:var(--blanco);border:1px solid var(--linea);border-radius:16px;box-shadow:0 12px 32px rgba(69,48,28,.18);padding:6px}
+.exp-menu button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:10px;font-weight:900;color:var(--cafe)}
+.exp-menu button small{font-weight:600;color:var(--texto-suave);font-size:12px}
+.exp-menu button:hover,.exp-menu button:focus-visible{background:var(--amarillo-claro)}
+
+.otable{width:100%;border-collapse:separate;border-spacing:0;background:var(--blanco);border:1px solid #F3EADB;border-radius:var(--radio);box-shadow:var(--sombra);overflow:hidden}
+.otable th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--texto-suave);font-weight:900;padding:12px 14px;background:#FBF6EC;border-bottom:1px solid var(--linea);white-space:nowrap}
+.otable td{padding:12px 14px;border-top:1px solid #F5EEE2;font-weight:600;font-size:14px;vertical-align:top}
+.otable tbody tr:first-child td{border-top:0}
+.otable tbody tr{cursor:pointer;transition:background .12s}
+.otable tbody tr:hover{background:#FFFBF3}
+.otable .num{font-weight:900;color:var(--cafe);white-space:nowrap}
+.otable .num button{all:unset;cursor:pointer;font-weight:900;color:var(--cafe);border-radius:6px}
+.otable .num button:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.otable .when{white-space:nowrap}
+.otable .when small,.otable .cli small{display:block;color:var(--texto-suave);font-size:12px;font-weight:700}
+.otable .cli b{font-weight:900;color:var(--cafe-osc)}
+.otable .items{color:var(--texto-suave);max-width:320px}
+.otable .tot{font-weight:900;text-align:right;white-space:nowrap}
+.otable th.r{text-align:right}
+.badge-st{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:900;white-space:nowrap}
+.badge-st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-nuevo{background:#FFF0D6;color:#B35F00}
+.st-confirmado{background:#E5EEFB;color:#2D5BA8}
+.st-entregado{background:var(--verde-claro);color:var(--verde-osc)}
+.st-cancelado{background:#F0EBE4;color:#8A7A66}
+.omore{display:flex;justify-content:center;margin:16px 0 40px}
+.oempty{background:var(--blanco);border:1px dashed var(--linea);border-radius:var(--radio);padding:40px 20px;text-align:center;color:var(--texto-suave);font-weight:700}
+.oempty b{display:block;color:var(--cafe);font-size:18px;margin-bottom:4px}
+
+/* Detalle de pedido */
+.oscrim{position:fixed;inset:0;z-index:40;background:rgba(69,48,28,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+.oscrim.on{opacity:1;pointer-events:auto}
+.odrawer{position:fixed;top:0;right:0;bottom:0;z-index:41;width:min(480px,100%);background:var(--crema);box-shadow:-10px 0 40px rgba(69,48,28,.25);transform:translateX(105%);transition:transform .22s;display:flex;flex-direction:column}
+.odrawer.on{transform:none}
+.od-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--linea);background:var(--blanco)}
+.od-head h2{margin:0;font-family:var(--display);font-weight:400;font-size:28px;color:var(--cafe);flex:1;line-height:1.1}
+.od-head h2 small{display:block;font-family:var(--body);font-size:13px;font-weight:700;color:var(--texto-suave)}
+.od-x{width:40px;height:40px;border-radius:50%;border:0;background:var(--crema);display:grid;place-items:center}
+.od-x svg{width:20px;height:20px}
+.od-body{flex:1;overflow:auto;padding:18px 20px 28px}
+.od-sec{background:var(--blanco);border:1px solid #F3EADB;border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.od-sec h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--texto-suave);font-weight:900}
+.od-states{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.od-states button{height:40px;border-radius:12px;border:2px solid var(--linea);background:var(--blanco);font-weight:900;font-size:13px;color:var(--cafe)}
+.od-states button[aria-pressed=true].st-nuevo{border-color:#F39A1E;background:#FFF0D6;color:#B35F00}
+.od-states button[aria-pressed=true].st-confirmado{border-color:#2D5BA8;background:#E5EEFB;color:#2D5BA8}
+.od-states button[aria-pressed=true].st-entregado{border-color:var(--verde-osc);background:var(--verde-claro);color:var(--verde-osc)}
+.od-states button[aria-pressed=true].st-cancelado{border-color:#8A7A66;background:#F0EBE4;color:#6B5D4D}
+.od-states button:not([aria-pressed=true]){background:var(--blanco)}
+.od-note{margin:8px 0 0;font-size:12px;font-weight:700;color:var(--texto-suave)}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:14px}
+.kv dt{font-weight:800;color:var(--texto-suave)}
+.kv dd{margin:0;font-weight:700;color:var(--texto);word-break:break-word}
+.kv a{color:var(--verde-osc);font-weight:900}
+.od-items{width:100%;border-collapse:collapse;font-size:14px}
+.od-items td{padding:8px 0;border-top:1px solid #F5EEE2;vertical-align:top}
+.od-items tr:first-child td{border-top:0}
+.od-items td:last-child{text-align:right;font-weight:900;white-space:nowrap;padding-left:10px}
+.od-items small{display:block;color:var(--texto-suave);font-weight:700;font-size:12px}
+.od-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:2px dashed var(--linea);font-weight:900}
+.od-total strong{font-size:22px;color:var(--cafe)}
+.od-actions{display:flex;gap:8px;flex-wrap:wrap}
+.od-actions .btn{height:44px;font-size:15px;flex:1;text-decoration:none;white-space:nowrap;padding:0 14px}
+.btn-wa{background:#25D366;color:#fff}
+.btn-wa:hover{background:#1EB257}
+
+@media (max-width:760px){
+  .otable,.otable tbody{display:block;background:transparent;border:0;box-shadow:none}
+  .otable thead{display:none}
+  .otable tbody tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;background:var(--blanco);border:1px solid #F3EADB;border-radius:16px;box-shadow:var(--sombra);padding:12px 14px;margin-bottom:10px}
+  .otable td{border:0!important;padding:0}
+  .otable .num{grid-column:1}
+  .otable .stc{grid-column:2;grid-row:1;justify-self:end}
+  .otable .when{grid-column:1/-1}
+  .otable .cli{grid-column:1/-1}
+  .otable .items{grid-column:1;max-width:none;font-size:13px}
+  .otable .tot{grid-column:2;align-self:end;font-size:16px}
+  .exp{margin-left:0;flex:1}
+  .exp > .btn{width:100%}
+  .exp-menu{left:0;right:auto;width:100%}
+  .dates{width:100%}
+  .dates input{flex:1;min-width:0}
+  .otools .sel{flex:1}
+}
+
 @media (max-width:600px){
   .top .who{display:none}
+  .tabsnav{width:100%}
+  .stats.four .stat{min-width:calc(50% - 5px);padding:10px 12px}
+  .stats.four .stat b{font-size:21px;white-space:nowrap}
+  .stats.four .stat span{font-size:11px}
+  .od-states{grid-template-columns:repeat(2,1fr)}
+  .od-body{padding:14px 14px 24px}
+  .tabsnav button{flex:1;justify-content:center;padding:0 10px}
   .head h1{font-size:28px}
   .row{padding:10px 12px;gap:10px}
   .row img{width:44px;height:44px}
@@ -245,6 +361,12 @@ body.saving-space{padding-bottom:96px}
 <!-- ============ Panel ============ -->
 <main id="panelView" hidden>
   <div class="wrap">
+    <nav class="tabsnav" role="tablist" aria-label="Secciones del administrador">
+      <button role="tab" id="tabBtnProductos" aria-controls="tabProductos" aria-selected="true" data-tab="productos">Productos</button>
+      <button role="tab" id="tabBtnPedidos" aria-controls="tabPedidos" aria-selected="false" data-tab="pedidos">Pedidos <span class="cnt" id="newCount"></span></button>
+    </nav>
+  </div>
+  <div class="wrap" id="tabProductos" role="tabpanel" aria-labelledby="tabBtnProductos">
     <div class="head">
       <h1>Disponibilidad de productos</h1>
       <p>Apaga lo que no tengas y la tienda lo mostrará como <b>Agotado</b>. En <b>Disponible</b> escribe los gramos (o unidades, en flores) que tienes: nadie podrá pedir más que eso. Déjalo vacío para no poner límite.</p>
@@ -269,7 +391,69 @@ body.saving-space{padding-bottom:96px}
     </div>
     <div id="cats"></div>
   </div>
+
+  <!-- ============ Pedidos ============ -->
+  <div class="wrap" id="tabPedidos" role="tabpanel" aria-labelledby="tabBtnPedidos" hidden>
+    <div class="head">
+      <h1>Historial de pedidos</h1>
+      <p>Los pedidos enviados desde la tienda. Filtra por fecha, estado o cliente, abre cada uno para ver el detalle y descárgalos en Excel o CSV.</p>
+      <div class="demo" id="oDemo" hidden>🧪 <b>Datos de ejemplo.</b> Esta sección todavía no está conectada a una base de datos: los pedidos que ves son inventados para que pruebes la interfaz. Cuando definamos dónde se guardan, aquí aparecerán los pedidos reales.</div>
+      <div id="oNotice"></div>
+    </div>
+    <div class="stats four">
+      <div class="stat"><b id="oCount">0</b><span>Pedidos</span></div>
+      <div class="stat money"><b id="oSales">$ 0</b><span>Ventas*</span></div>
+      <div class="stat"><b id="oAvg">$ 0</b><span>Promedio por pedido*</span></div>
+      <div class="stat new"><b id="oNew">0</b><span>Nuevos por atender</span></div>
+    </div>
+    <div class="tools otools">
+      <label class="search">
+        <span class="sr">Buscar pedido</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="oq" type="search" placeholder="Buscar cliente, teléfono, producto o N°…" autocomplete="off">
+      </label>
+      <label class="sr" for="oRange">Periodo</label>
+      <select class="sel" id="oRange">
+        <option value="today">Hoy</option>
+        <option value="7">Últimos 7 días</option>
+        <option value="30" selected>Últimos 30 días</option>
+        <option value="month">Este mes</option>
+        <option value="prev">Mes anterior</option>
+        <option value="all">Todo el historial</option>
+        <option value="custom">Elegir fechas…</option>
+      </select>
+      <div class="dates" id="oDates" hidden>
+        <label class="sr" for="oFrom">Desde</label><input type="date" id="oFrom">
+        <span>a</span>
+        <label class="sr" for="oTo">Hasta</label><input type="date" id="oTo">
+      </div>
+      <div class="exp">
+        <button class="btn btn-primary" id="expBtn" aria-haspopup="menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>
+          Exportar
+        </button>
+        <div class="exp-menu" id="expMenu" role="menu" hidden>
+          <button role="menuitem" data-exp="xlsx">Excel (.xlsx)<small>Hoja “Pedidos” y hoja “Detalle” por producto</small></button>
+          <button role="menuitem" data-exp="csv-pedidos">CSV · pedidos<small>Una fila por pedido</small></button>
+          <button role="menuitem" data-exp="csv-detalle">CSV · detalle<small>Una fila por producto de cada pedido</small></button>
+        </div>
+      </div>
+    </div>
+    <div class="ochips" role="group" aria-label="Estado" id="oStates"></div>
+    <div id="oList"></div>
+    <p class="od-note" style="margin:-24px 0 40px">* Ventas y promedio sin contar pedidos cancelados. Valores según los precios de la tienda al momento del pedido.</p>
+  </div>
 </main>
+
+<!-- Detalle de pedido -->
+<div class="oscrim" id="oScrim"></div>
+<aside class="odrawer" id="oDrawer" role="dialog" aria-modal="true" aria-labelledby="odTitle" aria-hidden="true">
+  <div class="od-head">
+    <h2 id="odTitle">Pedido</h2>
+    <button class="od-x" id="odClose" aria-label="Cerrar detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="od-body" id="odBody"></div>
+</aside>
 
 <div class="savebar" id="savebar" role="region" aria-label="Cambios sin guardar">
   <div class="wrap">
@@ -354,6 +538,7 @@ async function enter(t, remember){
   } catch {}
   $("#loginView").hidden = true; $("#panelView").hidden = false; $("#logout").hidden = false;
   render();
+  window.onPanelOpen?.();       // sección Pedidos (admin-pedidos.js)
 }
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -368,6 +553,7 @@ $("#logout").onclick = () => {
   if (pending().length && !confirm("Tienes cambios sin guardar. ¿Salir de todas formas?")) return;
   try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch {}
   token = ""; localOff = new Set(); remoteOff = new Set(); localStock = {}; remoteStock = {}; updateBar(); showLogin();
+  window.onPanelClose?.();
 };
 
 /* ---------- Panel ---------- */
@@ -579,5 +765,6 @@ $("#newTokenLink").href = "https://github.com/settings/personal-access-tokens/ne
   }
 })();
 </script>
+<script src="admin-pedidos.js"></script>
 </body>
 </html>
