@@ -112,7 +112,13 @@ main{padding-bottom:60px}
 .card{display:flex;flex-direction:column;background:var(--blanco);border-radius:var(--radio);box-shadow:var(--sombra);overflow:hidden;border:1px solid #F3EADB;transition:transform .15s,box-shadow .15s}
 .card:hover{transform:translateY(-3px);box-shadow:0 4px 8px rgba(107,74,43,.08),0 16px 32px rgba(107,74,43,.12)}
 .card .ph{position:relative;aspect-ratio:4/3;background:radial-gradient(circle at 50% 55%,#fff 55%,#FFFBF3 100%);display:grid;place-items:center;padding:16px;border-bottom:1px solid #F5EEE2}
-.card .ph img{max-height:min(100%,170px);max-width:min(100%,210px);object-fit:contain;mix-blend-mode:multiply}
+.card .ph img{position:absolute;inset:0;margin:auto;max-height:min(calc(100% - 24px),170px);max-width:min(calc(100% - 24px),210px);width:auto;height:auto;object-fit:contain;mix-blend-mode:multiply}
+.card .ph.photo{padding:0!important;background:#EFE7D8}
+.card .ph.photo{overflow:hidden}
+.card .ph.photo img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;mix-blend-mode:normal}
+.card .ph.photo .tags{z-index:2}
+.card.off .ph.photo img{opacity:.55}
+.line img.photo{object-fit:cover}
 .tags{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:4px;z-index:1}
 .tag{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.3px;text-transform:uppercase}
 .tag.mix{background:var(--amarillo);color:var(--cafe)}
@@ -329,8 +335,8 @@ footer .admin svg{width:14px;height:14px}
     </div>
     <div class="hero-art" aria-hidden="true">
       <div class="blob b1"><img src="img/flor-12.jpg" alt=""></div>
-      <div class="blob b2"><img src="img/micro-08.jpg" alt=""></div>
-      <div class="blob b3"><img src="img/baby-01.jpg" alt=""></div>
+      <div class="blob b2"><img src="img/micro-02.jpg" alt=""></div>
+      <div class="blob b3"><img src="img/baby-08.jpg" alt=""></div>
     </div>
   </div>
 </section>
@@ -472,7 +478,7 @@ function cardHTML(p){
   const long = p.variety.length > 70;
   return `
   <article class="card${on ? "" : " off"}" data-id="${p.id}"${on ? "" : ' aria-label="' + esc(p.name) + ', agotado"'}>
-    <div class="ph">${tag}<img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="400" height="300"></div>
+    <div class="ph${p.photo ? " photo" : ""}">${tag}<img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="400" height="300"></div>
     <div class="body">
       <div>
         <h3>${esc(p.name)}</h3>
@@ -595,7 +601,7 @@ function renderCart(){
   $("#orderForm").style.display = count ? "" : "none";
   $("#lines").innerHTML = lines.length ? lines.map(l => `
     <div class="line">
-      <img src="${l.p.img}" alt="">
+      <img src="${l.p.img}" alt=""${l.p.photo ? ' class="photo"' : ""}>
       <div>
         <h4>${esc(l.p.name)}</h4>
         <div class="meta">${l.size} · ${fmt(l.price)}</div>

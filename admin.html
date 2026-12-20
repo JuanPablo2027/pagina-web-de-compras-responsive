@@ -105,6 +105,7 @@ details.help code{background:var(--amarillo-claro);padding:1px 6px;border-radius
 .row .state{font-size:13px;font-weight:900;min-width:92px;text-align:right}
 .row.is-on .state{color:var(--verde-osc)}
 .row.is-off{background:#FBF8F2}
+.row img.photo{object-fit:cover;mix-blend-mode:normal}
 .row.is-off img{filter:grayscale(1);opacity:.5}
 .row.is-off h3{color:var(--texto-suave)}
 .row.is-off .state{color:var(--texto-suave)}
@@ -584,7 +585,7 @@ function rowHTML(p){
   const on = !localOff.has(p.id), v = stockIn(localStock, p.id);
   const c = catById[p.cat];
   return `<div class="${rowClass(p)}" data-id="${p.id}">
-    <img src="${p.img}" alt="" loading="lazy">
+    <img src="${p.img}" alt="" loading="lazy"${p.photo ? ' class="photo"' : ""}>
     <div class="t">
       <h3>${esc(p.name)}</h3><p>${esc(p.variety)} · ${fmt(p.prices[0])} / ${p.sizes[0]}</p>
       <div class="stk">

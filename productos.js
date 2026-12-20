@@ -7,9 +7,9 @@
    (guarda en disponibilidad.json).
    ========================================================= */
 const CATEGORIES = [
-  { id:"micro", name:"Microgreens", short:"Microgreens", color:"#7DB23A", dark:"#4E8A24", bg:"#EAF4DA", cover:"img/micro-08.jpg",
+  { id:"micro", name:"Microgreens", short:"Microgreens", color:"#7DB23A", dark:"#4E8A24", bg:"#EAF4DA", cover:"img/micro-02.jpg",
     desc:"Brotes tiernos de sabor intenso para dar color y frescura a tus platos.", unit:"g", sizes:["50 g","100 g"], amounts:[50,100] },
-  { id:"flores", name:"Flores comestibles", short:"Flores", color:"#E0467C", dark:"#B42A5C", bg:"#FCE7EF", cover:"img/flor-11.jpg",
+  { id:"flores", name:"Flores comestibles", short:"Flores", color:"#E0467C", dark:"#B42A5C", bg:"#FCE7EF", cover:"img/flor-12.jpg",
     desc:"Flores orgánicas para decorar postres, cócteles y platos de autor.", unit:"u", sizes:["25 unidades","40 unidades"], amounts:[25,40] },
   { id:"baby", name:"Baby leaves", short:"Baby leaves", color:"#F39A1E", dark:"#C26F07", bg:"#FFF0D6", cover:"img/baby-01.jpg",
     desc:"Hojas jóvenes y aromáticas para ensaladas gourmet y emplatados.", unit:"g", sizes:["50 g","100 g"], amounts:[50,100] },
@@ -93,6 +93,10 @@ const RAW = {
   ],
 };
 const IMG_PREFIX = { micro:"micro", flores:"flor", baby:"baby" };
+// Productos con foto real propia (llenan toda la tarjeta). El resto usa la imagen recortada de las listas en PDF.
+const FOTOS = new Set(["micro-02", "micro-03", "micro-06", "micro-21", "micro-27",
+  "flores-01", "flores-02", "flores-04", "flores-07", "flores-09", "flores-10", "flores-12", "flores-14", "flores-15",
+  "baby-01", "baby-06", "baby-07", "baby-08", "baby-11"]);
 const TAGS = { mix:"Mix", imp:"Importado", temp:"Temporada", fija:"Orden fija" };
 
 const PRODUCTS = [];
@@ -102,7 +106,7 @@ for (const cat of CATEGORIES) {
     const sizes = opts.sizes || cat.sizes, amounts = opts.amounts || cat.amounts;
     if (prices.length !== sizes.length) console.warn("Precios y presentaciones no coinciden:", name);
     PRODUCTS.push({ id:`${cat.id}-${n}`, cat:cat.id, name, variety, prices, tags, sizes, amounts,
-      unit: opts.unit || cat.unit, img:`img/${IMG_PREFIX[cat.id]}-${n}.jpg` });
+      unit: opts.unit || cat.unit, img:`img/${IMG_PREFIX[cat.id]}-${n}.jpg`, photo: FOTOS.has(`${cat.id}-${n}`) });
   }
 }
 const byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
