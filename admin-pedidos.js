@@ -60,8 +60,8 @@ function demoOrders(){
     const items = [], used = new Set(), n = 1 + Math.floor(rnd() * 4);
     while (items.length < n) {
       const p = pick(PRODUCTS); if (used.has(p.id)) continue; used.add(p.id);
-      const s = rnd() < .7 ? 0 : 1, cantidad = 1 + Math.floor(rnd() * 3), precio = p.prices[s];
-      items.push({ productoId:p.id, producto:p.name, categoria:catById[p.cat].name, presentacion:catById[p.cat].sizes[s], cantidad, precio, subtotal:precio * cantidad });
+      const s = rnd() < .7 || p.sizes.length === 1 ? 0 : 1, cantidad = 1 + Math.floor(rnd() * 3), precio = p.prices[s];
+      items.push({ productoId:p.id, producto:p.name, categoria:catById[p.cat].name, presentacion:p.sizes[s], cantidad, precio, subtotal:precio * cantidad });
     }
     const estado = daysAgo <= 1 ? (rnd() < .7 ? "nuevo" : "confirmado")
       : daysAgo <= 4 ? pick(["confirmado", "entregado", "nuevo"])

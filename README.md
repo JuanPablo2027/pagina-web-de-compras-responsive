@@ -1,9 +1,9 @@
 # pagina-web-de-compras-responsive
 
-Tienda web sencilla y responsive de **Frescania** (Un mundo fresco), hecha con las listas de precios 2024:
+Tienda web sencilla y responsive de **Frescania** (Un mundo fresco), con las listas de precios 2026:
 
 - **Microgreens** (50 g / 100 g)
-- **Flores comestibles** (25 / 40 unidades)
+- **Flores comestibles** (25 / 40 unidades; el Mix de Pétalos se vende por 20 g)
 - **Baby leaves** (50 g / 100 g)
 
 ## Cómo funciona
@@ -11,7 +11,8 @@ Tienda web sencilla y responsive de **Frescania** (Un mundo fresco), hecha con l
 - Todo está en un solo archivo, `index.html` (HTML, CSS y JavaScript sin dependencias). Las fotos de los productos están en `img/`.
 - Puedes buscar productos, filtrar por categoría y añadirlos al carrito. El carrito se guarda en el navegador (`localStorage`).
 - El pedido se envía por WhatsApp al número configurado en la constante `WHATSAPP` de `index.html`.
-- El catálogo (nombres, precios, presentaciones) está en `productos.js`.
+- El catálogo (nombres, precios, presentaciones, etiquetas) está en `productos.js`. Cada producto tiene un número fijo que define su id y su foto.
+- El domicilio ($ 11.000) está en la constante `DOMICILIO` de `index.html` y se suma al total del pedido.
 
 ## Panel de administrador: prender y apagar productos
 

@@ -113,9 +113,13 @@ main{padding-bottom:60px}
 .card:hover{transform:translateY(-3px);box-shadow:0 4px 8px rgba(107,74,43,.08),0 16px 32px rgba(107,74,43,.12)}
 .card .ph{position:relative;aspect-ratio:4/3;background:radial-gradient(circle at 50% 55%,#fff 55%,#FFFBF3 100%);display:grid;place-items:center;padding:16px;border-bottom:1px solid #F5EEE2}
 .card .ph img{max-height:min(100%,170px);max-width:min(100%,210px);object-fit:contain;mix-blend-mode:multiply}
-.tag{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.3px;text-transform:uppercase}
+.tags{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:4px;z-index:1}
+.tag{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.3px;text-transform:uppercase}
 .tag.mix{background:var(--amarillo);color:var(--cafe)}
 .tag.imp{background:var(--cafe);color:var(--blanco)}
+.tag.temp{background:var(--verde-claro);color:var(--verde-osc)}
+.tag.fija{background:var(--blanco);color:var(--cafe);border:1px solid var(--linea)}
+.sizes.one button{cursor:default}
 .card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
 .card h3{margin:0;font-size:17px;line-height:1.2;font-weight:900;color:var(--cafe-osc)}
 .card .var{margin:2px 0 0;font-size:14px;color:var(--texto-suave);font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -204,6 +208,7 @@ footer .admin svg{width:14px;height:14px}
 .field.bad .err{display:block}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .d-foot{padding:16px 20px calc(16px + env(safe-area-inset-bottom));background:var(--blanco);border-top:1px solid var(--linea)}
+.sumline{display:flex;justify-content:space-between;font-weight:700;color:var(--texto-suave);font-size:14px;margin-bottom:4px}
 .total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
 .total span{font-weight:800;color:var(--texto-suave)}
 .total strong{font-size:26px;font-weight:900;color:var(--cafe-osc)}
@@ -356,7 +361,7 @@ footer .admin svg{width:14px;height:14px}
     <a class="logo" href="#" aria-label="Frescania, volver arriba"><svg viewBox="0 0 300 132" role="img" aria-label="Frescania"><use href="#frescania-logo"/></svg></a>
     <div>
       <div>Pedidos: <a href="https://wa.me/573105559223" target="_blank" rel="noopener">WhatsApp 310 555 9223</a> · <a href="tel:+573105559223">Llamar</a></div>
-      <small>Precios según lista general 2024, sujetos a confirmación al momento del pedido.</small><br>
+      <small>Precios según lista general 2026, sujetos a confirmación al momento del pedido. Domicilio $ 11.000.</small><br>
       <a class="admin" href="admin.html" rel="nofollow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Acceso administrador</a>
     </div>
   </div>
@@ -389,12 +394,14 @@ footer .admin svg{width:14px;height:14px}
     </form>
   </div>
   <div class="d-foot">
+    <div class="sumline"><span>Productos</span><span id="subtotal">$ 0</span></div>
+    <div class="sumline"><span>Domicilio</span><span id="delivery">$ 0</span></div>
     <div class="total"><span>Total estimado</span><strong id="total">$ 0</strong></div>
     <a class="wa" id="sendBtn" href="https://wa.me/573105559223" target="_blank" rel="noopener" aria-disabled="true">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.4Z"/></svg>
       Enviar pedido por WhatsApp
     </a>
-    <p class="note">Confirmamos disponibilidad y valor del domicilio por chat.</p>
+    <p class="note">Confirmamos disponibilidad y hora de entrega por chat.</p>
   </div>
 </aside>
 
@@ -404,6 +411,8 @@ footer .admin svg{width:14px;height:14px}
 <script>
 /* Número de WhatsApp que recibe los pedidos */
 const WHATSAPP = "573105559223";
+/* Valor del domicilio (listas de precios 2026) */
+const DOMICILIO = 11000;
 
 /* ---------- Estado ---------- */
 const fmt = n => "$ " + n.toLocaleString("es-CO");
@@ -413,7 +422,8 @@ const chosenSize = {};                            // productId -> 0|1
 let activeCat = "all";
 let OFF = new Set();                              // productos apagados desde admin.html
 let STOCK = {};                                   // productId -> gramos/unidades disponibles (admin.html)
-const amt = (p, s) => catById[p.cat].amounts[s];
+const amt = (p, s) => p.amounts[s];
+const maxAmt = p => p.amounts[p.amounts.length - 1];
 const stockOf = p => Number.isFinite(STOCK[p.id]) ? STOCK[p.id] : null;   // null = sin límite
 const isOn = p => !OFF.has(p.id) && (stockOf(p) === null || stockOf(p) >= amt(p, 0));
 // gramos/unidades de este producto que ya están en el carrito (opcionalmente sin contar una línea)
@@ -458,7 +468,7 @@ function cardHTML(p){
   const key = `${p.id}|${s}`;
   const qty = cart[key] || 0;
   const on = isOn(p);
-  const tag = !on ? `<span class="tag agot">Agotado</span>` : p.tag === "mix" ? `<span class="tag mix">Mix</span>` : p.tag === "imp" ? `<span class="tag imp">Importado</span>` : "";
+  const tag = `<div class="tags">${!on ? `<span class="tag agot">Agotado</span>` : p.tags.map(t => `<span class="tag ${t}">${TAGS[t]}</span>`).join("")}</div>`;
   const long = p.variety.length > 70;
   return `
   <article class="card${on ? "" : " off"}" data-id="${p.id}"${on ? "" : ' aria-label="' + esc(p.name) + ', agotado"'}>
@@ -469,12 +479,12 @@ function cardHTML(p){
         <p class="var">${esc(p.variety)}</p>
         ${long ? `<button class="more" data-more>Ver más</button>` : ""}
       </div>
-      ${on && stockOf(p) !== null && stockOf(p) <= 3 * amt(p, 1) ? `<span class="left">¡Últimos ${unitName(p, stockOf(p))}!</span>` : ""}
-      <div class="sizes" role="radiogroup" aria-label="Presentación">
-        ${c.sizes.map((lbl, i) => `<button role="radio" aria-checked="${i===s}" data-size="${i}"${on && stockOf(p) !== null && amt(p, i) > stockOf(p) ? ` disabled title="Solo quedan ${unitName(p, stockOf(p))}"` : ""}>${lbl}</button>`).join("")}
+      ${on && stockOf(p) !== null && stockOf(p) <= 3 * maxAmt(p) ? `<span class="left">¡Últimos ${unitName(p, stockOf(p))}!</span>` : ""}
+      <div class="sizes${p.sizes.length === 1 ? " one" : ""}" role="radiogroup" aria-label="Presentación">
+        ${p.sizes.map((lbl, i) => `<button role="radio" aria-checked="${i===s}" data-size="${i}"${on && stockOf(p) !== null && amt(p, i) > stockOf(p) ? ` disabled title="Solo quedan ${unitName(p, stockOf(p))}"` : ""}>${lbl}</button>`).join("")}
       </div>
       <div class="buy">
-        <div class="price">${fmt(p.prices[s])}<small>${c.sizes[s]}</small></div>
+        <div class="price">${fmt(p.prices[s])}<small>${p.sizes[s]}</small></div>
         ${!on ? `<span class="soldout">No disponible</span>` : qty ? stepperHTML(key, qty) : `<button class="add" data-add aria-label="Agregar ${esc(p.name)} ${c.sizes[s]}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar</button>`}
       </div>
@@ -525,7 +535,7 @@ $("#sections").addEventListener("click", e => {
   if (e.target.closest("[data-add]")) {
     const s = chosenSize[id] ?? 0;
     if (!changeQty(`${id}|${s}`, 1)) return;
-    toast(`${p.name} (${catById[p.cat].sizes[s]}) agregado`);
+    toast(`${p.name} (${p.sizes[s]}) agregado`);
     refreshCard(id);
     document.querySelector(`.card[data-id="${id}"] [data-inc]`)?.focus();
     return;
@@ -565,14 +575,17 @@ function changeQty(key, d){
 function cartLines(){
   return Object.entries(cart).map(([key, qty]) => {
     const [id, s] = key.split("|"); const p = byId[id];
-    if (!p || !isOn(p)) return null;
-    return { key, qty, p, size: catById[p.cat].sizes[+s], price: p.prices[+s], sub: p.prices[+s] * qty };
+    if (!p || !isOn(p) || !p.sizes[+s]) return null;
+    return { key, qty, p, size: p.sizes[+s], price: p.prices[+s], sub: p.prices[+s] * qty };
   }).filter(Boolean);
 }
 function renderCart(){
   const lines = cartLines();
   const count = lines.reduce((a, l) => a + l.qty, 0);
-  const total = lines.reduce((a, l) => a + l.sub, 0);
+  const sub = lines.reduce((a, l) => a + l.sub, 0);
+  const total = count ? sub + DOMICILIO : 0;
+  $("#subtotal").textContent = fmt(sub);
+  $("#delivery").textContent = fmt(count ? DOMICILIO : 0);
   $("#cartCount").textContent = count;
   $("#mbarCount").textContent = count;
   $("#mbarTotal").textContent = fmt(total);
@@ -640,7 +653,8 @@ $("#sendBtn").onclick = (e) => {
   try { localStorage.setItem("frescania-cliente", JSON.stringify(Object.fromEntries(FIELDS.map(f => [f, $("#" + f).value.trim()])))); } catch {}
 
   const lines = cartLines();
-  const total = lines.reduce((a, l) => a + l.sub, 0);
+  const sub = lines.reduce((a, l) => a + l.sub, 0);
+  const total = sub + DOMICILIO;
   const groups = CATEGORIES.map(c => {
     const ls = lines.filter(l => l.p.cat === c.id);
     return ls.length ? `*${c.name}*\n` + ls.map(l => `• ${l.qty} × ${l.p.name} (${l.size}) — ${fmt(l.sub)}`).join("\n") : "";
@@ -648,6 +662,7 @@ $("#sendBtn").onclick = (e) => {
   const fecha = $("#fecha").value ? new Date($("#fecha").value + "T12:00").toLocaleDateString("es-CO", { weekday:"long", day:"numeric", month:"long" }) : "";
   const msg = [
     "¡Hola Frescania! 🌱 Quiero hacer este pedido:", "", groups, "",
+    `Productos: ${fmt(sub)}`, `Domicilio: ${fmt(DOMICILIO)}`,
     `*Total estimado: ${fmt(total)}*`, "",
     `👤 ${nombre}`, `📞 ${tel}`,
     $("#dir").value.trim() ? `📍 ${$("#dir").value.trim()}` : null,
@@ -678,7 +693,7 @@ async function loadAvailability(){
   } catch {}
 }
 function purgeCart(){
-  const gone = Object.keys(cart).filter(k => { const p = byId[k.split("|")[0]]; return !p || !isOn(p); });
+  const gone = Object.keys(cart).filter(k => { const [id, s] = k.split("|"), p = byId[id]; return !p || !isOn(p) || !p.sizes[+s]; });
   gone.forEach(k => delete cart[k]);
   // Si hay menos inventario que lo que está en el carrito, baja cantidades (primero la presentación grande)
   let trimmed = 0;

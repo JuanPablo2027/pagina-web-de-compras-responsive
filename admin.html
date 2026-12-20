@@ -558,8 +558,8 @@ $("#logout").onclick = () => {
 
 /* ---------- Panel ---------- */
 const stockIn = (m, id) => Number.isFinite(m[id]) ? m[id] : null;      // null = sin límite
-const sizeAmt = (p, i) => catById[p.cat].amounts[i];
-const unitShort = p => catById[p.cat].unit === "u" ? "unidades" : "g";
+const sizeAmt = (p, i) => p.amounts[i];
+const unitShort = p => p.unit === "u" ? "unidades" : "g";
 const changed = p => localOff.has(p.id) !== remoteOff.has(p.id) || stockIn(localStock, p.id) !== stockIn(remoteStock, p.id);
 const pending = () => PRODUCTS.filter(changed);
 const noStock = p => { const v = stockIn(localStock, p.id); return v !== null && v < sizeAmt(p, 0); };
@@ -573,8 +573,8 @@ function stateText(p){
 function hintText(p){
   const v = stockIn(localStock, p.id), c = catById[p.cat];
   if (v === null) return "";
-  if (v < sizeAmt(p, 0)) return `Se verá agotado: el mínimo es ${c.sizes[0]}`;
-  if (v < sizeAmt(p, 1)) return `Solo se podrá pedir ${c.sizes[0]}`;
+  if (v < sizeAmt(p, 0)) return `Se verá agotado: el mínimo es ${p.sizes[0]}`;
+  if (p.sizes.length > 1 && v < sizeAmt(p, 1)) return `Solo se podrá pedir ${p.sizes[0]}`;
   return "";
 }
 function rowClass(p){
@@ -586,7 +586,7 @@ function rowHTML(p){
   return `<div class="${rowClass(p)}" data-id="${p.id}">
     <img src="${p.img}" alt="" loading="lazy">
     <div class="t">
-      <h3>${esc(p.name)}</h3><p>${esc(p.variety)} · ${fmt(p.prices[0])} / ${c.sizes[0]}</p>
+      <h3>${esc(p.name)}</h3><p>${esc(p.variety)} · ${fmt(p.prices[0])} / ${p.sizes[0]}</p>
       <div class="stk">
         <label for="stk-${p.id}">Disponible</label>
         <span class="box"><input id="stk-${p.id}" type="number" inputmode="numeric" min="0" step="1" placeholder="Sin límite" value="${v ?? ""}" data-stk="${p.id}"><span class="u">${unitShort(p)}</span></span>
