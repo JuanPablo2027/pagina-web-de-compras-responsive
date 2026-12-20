@@ -94,8 +94,8 @@ const RAW = {
 };
 const IMG_PREFIX = { micro:"micro", flores:"flor", baby:"baby" };
 // Productos con foto real propia (llenan toda la tarjeta). El resto usa la imagen recortada de las listas en PDF.
-const FOTOS = new Set(["micro-02", "micro-03", "micro-06", "micro-21", "micro-27",
-  "flores-01", "flores-02", "flores-04", "flores-07", "flores-09", "flores-10", "flores-12", "flores-14", "flores-15",
+const FOTOS = new Set(["micro-02", "micro-03", "micro-06", "micro-21", "micro-27", "micro-28",
+  "flores-01", "flores-02", "flores-04", "flores-07", "flores-09", "flores-10", "flores-12", "flores-14", "flores-15", "flores-21",
   "baby-01", "baby-06", "baby-07", "baby-08", "baby-11"]);
 const TAGS = { mix:"Mix", imp:"Importado", temp:"Temporada", fija:"Orden fija" };
 
